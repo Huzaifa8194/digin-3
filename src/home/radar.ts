@@ -323,9 +323,17 @@ export function startRadar() {
       // The turn of the scroll bearing is picked only while still in the hero, then kept: re-picking
       // the shortest way every frame flipped direction once the bearing ran 180° ahead of the idle
       // beam, and the beam unwound a full turn backwards mid-page.
+      // Once scrolling has started, the idle sweep may catch up with the scroll bearing but never pass
+      // it: if it did (scroll a little, then wait), scrolling on pulled the beam back to the bearing.
+      // So the beam only ever turns forward while the page moves down, and back while it moves up.
       if (he === 0 || turn === null) turn = Math.ceil((s.idle - t.deg) / 360);
-      const eff = s.idle + (t.deg + turn * 360 - s.idle) * he;
-      s.angle += (eff - s.angle) * k;
+      const bearing = t.deg + turn * 360;
+      if (he > 0) s.idle = Math.min(s.idle, bearing);
+      const eff = s.idle + (bearing - s.idle) * he;
+      // Cap the turn per frame (360°/s, never more than 120° even after a stalled frame): a beam that
+      // jumps most of a circle in one frame reads to the eye as a small step backwards.
+      const cap = Math.min(6 * r, 120);
+      s.angle += Math.max(-cap, Math.min(cap, (eff - s.angle) * k));
       s.L = lerpL(s.L, t.L, 1 - Math.pow(0.9, r));
       if (!home.paused) s.ghost = (s.ghost + 0.012 * r) % (Math.PI * 2);
       if (isTouch()) { s.tmx = s.L.cx + Math.cos(tSec * 0.7) * s.L.r * 0.55; s.tmy = s.L.cy + Math.sin(tSec * 0.9) * s.L.r * 0.45; }
