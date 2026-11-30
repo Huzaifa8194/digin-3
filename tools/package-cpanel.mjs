@@ -26,9 +26,11 @@ if (!existsSync(join(dist, 'index.html'))) {
   console.error('dist/ is missing. Run `npm run build` first (or use `npm run package`).');
   process.exit(1);
 }
-// cPanel guides (inside the zip and next to it) and the optional Vercel guide (next to it only).
+// The release folder holds exactly: the zip and the two cPanel guides (also inside the zip).
+// VERCEL.md/.pdf stay in the repository: they are for the developer, not the cPanel client.
 const GUIDES = ['START-HERE', 'SECURITY'].flatMap((n) => [`${n}.md`, `${n}.pdf`]);
-const EXTRA_GUIDES = ['VERCEL.md', 'VERCEL.pdf'];
+// Earlier releases also left these here; remove them so nothing outdated is handed over.
+const STALE = ['VERCEL.md', 'VERCEL.pdf', 'INSTALL.md'];
 for (const [dir, n] of [[backend, 'START-HERE'], [backend, 'SECURITY'], [root, 'VERCEL']]) {
   const md = join(dir, `${n}.md`), pdf = join(dir, `${n}.pdf`);
   if (!existsSync(pdf) || statSync(pdf).mtimeMs < statSync(md).mtimeMs) {
@@ -40,7 +42,7 @@ for (const [dir, n] of [[backend, 'START-HERE'], [backend, 'SECURITY'], [root, '
 // Clear only our own outputs: on Windows the release folder itself may be held open by another program.
 rmSync(out, { recursive: true, force: true, maxRetries: 5 });
 rmSync(zip, { force: true, maxRetries: 5 });
-for (const g of [...GUIDES, ...EXTRA_GUIDES]) rmSync(join(releaseDir, g), { force: true, maxRetries: 5 });
+for (const g of [...GUIDES, ...STALE]) rmSync(join(releaseDir, g), { force: true, maxRetries: 5 });
 mkdirSync(out, { recursive: true });
 
 cpSync(backend, out, {
@@ -140,7 +142,7 @@ function writeZip(zipPath, baseDir, topName) {
 
 const count = writeZip(zip, releaseDir, name);
 for (const g of GUIDES) cpSync(join(out, g), join(releaseDir, g));
-for (const g of EXTRA_GUIDES) cpSync(join(root, g), join(releaseDir, g));
-console.log(`Package folder: ${relative(root, out)}`);
+// The unpacked copy was only needed to build the zip; the client uploads the zip.
+rmSync(out, { recursive: true, force: true, maxRetries: 5 });
 console.log(`Upload this file: ${relative(root, zip)} (${count} files)`);
-console.log(`Guides next to the zip: ${[...GUIDES, ...EXTRA_GUIDES].join(', ')}`);
+console.log(`Guides next to the zip: ${GUIDES.join(', ')}`);
