@@ -13,7 +13,20 @@
 import { execFileSync } from 'node:child_process';
 import type { Plugin } from 'vite';
 
-export const ORIGIN = (process.env.SITE_ORIGIN || 'https://www.digiinn360.com').replace(/\/$/, '');
+// The address the site is really served from. Share cards (Facebook, LinkedIn, WhatsApp, X ...)
+// follow og:url and load og:image from it, so it must be this site, not another one on the same
+// name. Order: SITE_ORIGIN if set; on Vercel, the project's production domain (its custom domain
+// once one is added, else <project>.vercel.app); otherwise the company domain (cPanel builds).
+// Same rule as SITE_URL in backend/config/settings.py.
+function resolveOrigin(): string {
+  const env = process.env;
+  if (env.SITE_ORIGIN) return env.SITE_ORIGIN;
+  if (env.VERCEL && env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return 'https://www.digiinn360.com';
+}
+export const ORIGIN = resolveOrigin().replace(/\/$/, '');
+// Vercel preview deployments are copies of the site on throwaway URLs: keep them out of search.
+const IS_PREVIEW = process.env.VERCEL_ENV === 'preview';
 const abs = (path: string) => ORIGIN + path;
 
 const ORG_ID = abs('/#organization');
@@ -57,7 +70,8 @@ interface Page {
   llms: string;                 // one line for llms.txt
 }
 
-const og = (path: string, alt: string, width = 1200, height = 630, type = 'image/jpeg'): Img => ({ path, width, height, alt, type });
+// Share cards are rendered by tools/render-og.mjs into public/og/<name>.jpg (1200x630, under 200 KB).
+const og = (name: string, alt: string): Img => ({ path: `/og/${name}.jpg`, width: 1200, height: 630, alt, type: 'image/jpeg' });
 
 // ---------------------------------------------------------------------------------------------
 // The services catalogue (the 28 services on /services/, grouped by its five steps)
@@ -209,7 +223,7 @@ export const PAGES: Page[] = [
     path: '/', file: 'index.html', src: ['src/main.ts', 'src/style.css'], pageType: 'WebPage', priority: 1, changefreq: 'weekly',
     ogTitle: 'Digiinn360: see risk from every angle',
     ogDescription: 'Penetration testing, compliance, managed security and six in-house security products, from a cybersecurity team in Islamabad, Pakistan.',
-    image: og('/home-og.png', 'Digiinn360: see risk from every angle. Cybersecurity services and products from Islamabad.', 1200, 630, 'image/png'),
+    image: og('home', 'Digiinn360: see risk from every angle. Cybersecurity services and products from Islamabad.'),
     crumbs: [],
     mainEntity: ORG_ID,
     entities: () => [officeNode()],
@@ -219,7 +233,7 @@ export const PAGES: Page[] = [
     path: '/services/', file: 'services/index.html', src: ['src/services'], pageType: 'CollectionPage', priority: 0.9, changefreq: 'monthly',
     ogTitle: 'Cybersecurity services | Digiinn360',
     ogDescription: '28 services in five steps, from testing your defences the way an attacker would to protecting your data and applications.',
-    image: og('/services-og.png', 'Digiinn360 cybersecurity services: see the risk, stay ahead.', 1200, 630, 'image/png'),
+    image: og('services', 'Digiinn360 cybersecurity services: see the risk, stay ahead. 28 services in five steps.'),
     crumbs: [{ name: 'Services', path: '/services/' }],
     mainEntity: abs('/services/#catalog'),
     entities: () => servicesNodes(),
@@ -229,7 +243,7 @@ export const PAGES: Page[] = [
     path: '/products/', file: 'products/index.html', src: ['src/catalog-page.ts', 'src/catalog-page.css'], pageType: 'CollectionPage', priority: 0.9, changefreq: 'monthly',
     ogTitle: 'Our products | Digiinn360',
     ogDescription: 'Six security tools to test, defend, investigate and manage, each with its own website.',
-    image: og('/products-og.png', 'The six Digiinn360 security products.', 1200, 630, 'image/png'),
+    image: og('products', 'The six Digiinn360 security products: six tools, six websites.'),
     crumbs: [{ name: 'Products', path: '/products/' }],
     mainEntity: abs('/products/#list'),
     entities: () => [{
@@ -242,7 +256,7 @@ export const PAGES: Page[] = [
     path: '/about/', file: 'about/index.html', src: ['src/about', 'public/team'], pageType: 'AboutPage', priority: 0.7, changefreq: 'monthly',
     ogTitle: 'About Digiinn360',
     ogDescription: 'Nine disciplines. One team. Engineers and analysts in Islamabad who build security software, protect systems and train teams.',
-    image: og('/about-og.png', 'The Digiinn360 team in Islamabad, Pakistan.', 1200, 630, 'image/png'),
+    image: og('about', 'Meet the people behind Digiinn360: the team in Islamabad, Pakistan.'),
     crumbs: [{ name: 'About', path: '/about/' }],
     mainEntity: ORG_ID,
     entities: () => TEAM.map((m) => ({
@@ -255,7 +269,7 @@ export const PAGES: Page[] = [
     path: '/partners/', file: 'partners/index.html', src: ['src/partners'], pageType: 'WebPage', priority: 0.6, changefreq: 'monthly',
     ogTitle: 'Partner with Digiinn360',
     ogDescription: 'Bring Digiinn360 security products to your clients. Four ways to partner, one onboarding.',
-    image: og('/partners-og.png', 'Digiinn360 partner program: resell, run, integrate or refer.', 1200, 630, 'image/png'),
+    image: og('partners', 'Digiinn360 partner program: resell, run, integrate or refer.'),
     crumbs: [{ name: 'Partners', path: '/partners/' }],
     entities: () => [{
       '@type': 'Service', '@id': abs('/partners/#program'), name: 'Digiinn360 partner program', serviceType: 'Reseller and managed security partner program',
@@ -269,7 +283,7 @@ export const PAGES: Page[] = [
     path: '/contact/', file: 'contact/index.html', src: ['src/contact'], pageType: 'ContactPage', priority: 0.7, changefreq: 'monthly',
     ogTitle: 'Contact Digiinn360',
     ogDescription: 'Tell us what you need to secure, build or improve. A person in our Islamabad office reads every message.',
-    image: og('/contact-og.png', 'Contact Digiinn360 in Islamabad, Pakistan.', 1200, 630, 'image/png'),
+    image: og('contact', 'Contact Digiinn360 in Islamabad, Pakistan.'),
     crumbs: [{ name: 'Contact', path: '/contact/' }],
     mainEntity: OFFICE_ID,
     entities: () => [officeNode()],
@@ -278,37 +292,37 @@ export const PAGES: Page[] = [
   productPage(product('shadowad'), {
     ogTitle: 'shadowAD | Autonomous security testing, with a human in control',
     ogDescription: 'Describe the engagement, watch it run, read the report. Authorized assets only, every step on screen.',
-    image: og('/shadowad/og.jpg', 'shadowAD: autonomous security testing for assets you own, with a human in control.'),
+    image: og('shadowad', 'shadowAD: autonomous security testing for assets you own, with a human in control.'),
     llms: 'shadowAD: autonomous, scope-enforced security testing with 52 specialist agents and a human in control.',
   }),
   productPage(product('sysbastion'), {
     ogTitle: 'SysBastion V1.4: Windows hardening console',
     ogDescription: 'A Windows hardening console that journals every change and puts the exact original back.',
-    image: og('/sysbastion/og.jpg', 'SysBastion V1.4: Windows 10 hardening console with reversible changes.'),
+    image: og('sysbastion', 'SysBastion V1.4: Windows 10 hardening console with reversible changes.'),
     llms: 'SysBastion V1.4: Windows 10 hardening console, every change journaled and reversible.',
   }),
   productPage(product('aegis-shield'), {
     ogTitle: 'AEGIS-SHIELD | A SIEM in one hand',
     ogDescription: 'Open the box, plug in a screen, hunt. Threat hunting and endpoint defence on the Mi713 by Digiinn360.',
-    image: og('/aegis-shield/og.jpg', 'AEGIS-SHIELD: a complete SIEM on a box that fits in one hand.'),
+    image: og('aegis-shield', 'AEGIS-SHIELD: a complete SIEM on a box that fits in one hand.'),
     llms: 'AEGIS-SHIELD: threat hunting and SIEM on the palm-sized Mi713 appliance, MITRE ATT&CK mapped.',
   }),
   productPage(product('appsiege'), {
     ogTitle: 'AppSiege: agentic mobile app pentesting',
     ogDescription: 'Static, dynamic and AI-assisted agents for Android and iOS apps, with human approval for risky steps.',
-    image: og('/appsiege/og.jpg', 'AppSiege: agentic mobile app penetration testing for Android and iOS.'),
+    image: og('appsiege', 'AppSiege: agentic mobile app penetration testing for Android and iOS.'),
     llms: 'AppSiege: agentic penetration testing for Android APK and iOS IPA apps, with evidence and fixes.',
   }),
   productPage(product('darkintel360'), {
     ogTitle: 'DarkIntel360 | The mission briefing',
     ogDescription: 'Seven modules, one console. Find what the dark web says about you before anyone acts on it.',
-    image: og('/darkintel360/og.jpg', 'DarkIntel360: dark web threat intelligence console.'),
+    image: og('darkintel360', 'DarkIntel360: dark web threat intelligence console.'),
     llms: 'DarkIntel360: dark web threat intelligence in seven modules, from leaked credentials to hacked websites.',
   }),
   productPage(product('aeronexus'), {
     ogTitle: 'AeroNexus: it leaves your hand, not your control',
     ogDescription: 'Android device management for fleets that leave the building.',
-    image: og('/aeronexus/og.jpg', 'AeroNexus: Android device management for company fleets.'),
+    image: og('aeronexus', 'AeroNexus: Android device management for company fleets.'),
     llms: 'AeroNexus: Android MDM with kiosk mode, geofences, remote screen, Lost Mode, wipe and an audit log.',
     extra: (_page, modified) => [{
       '@type': 'VideoObject', '@id': abs('/aeronexus/#film'), name: 'AeroNexus: Android device management film',
@@ -355,7 +369,7 @@ function officeNode(): Node {
     '@id': OFFICE_ID,
     name: `${BRAND} Islamabad office`,
     url: abs('/contact/'),
-    image: abs('/home-og.png'),
+    image: abs('/og/contact.jpg'),
     logo: abs('/brand/digiinn360.png'),
     telephone: PHONE,
     email: EMAIL,
@@ -432,21 +446,28 @@ const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').r
 // JSON inside <script>: never let a string close the tag.
 const jsonForScript = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-function headFor(page: Page, title: string, description: string): string {
+function headFor(page: Page, title: string, description: string, icons: string[]): string {
   const url = abs(page.path);
   const img = page.image;
+  const ogImage = abs(img.path);
   return [
     `<link rel="canonical" href="${url}">`,
-    `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">`,
+    IS_PREVIEW
+      ? `<meta name="robots" content="noindex, nofollow">`
+      : `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">`,
     `<meta name="author" content="${BRAND}">`,
+    `<meta name="application-name" content="${BRAND}">`,
+    `<meta name="apple-mobile-web-app-title" content="${BRAND}">`,
     `<link rel="manifest" href="/site.webmanifest">`,
+    ...icons,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="${BRAND}">`,
     `<meta property="og:locale" content="en_US">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${esc(page.ogTitle)}">`,
     `<meta property="og:description" content="${esc(page.ogDescription)}">`,
-    `<meta property="og:image" content="${abs(img.path)}">`,
+    `<meta property="og:image" content="${ogImage}">`,
+    `<meta property="og:image:secure_url" content="${ogImage}">`,
     `<meta property="og:image:type" content="${img.type || 'image/jpeg'}">`,
     `<meta property="og:image:width" content="${img.width}">`,
     `<meta property="og:image:height" content="${img.height}">`,
@@ -454,7 +475,7 @@ function headFor(page: Page, title: string, description: string): string {
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(page.ogTitle)}">`,
     `<meta name="twitter:description" content="${esc(page.ogDescription)}">`,
-    `<meta name="twitter:image" content="${abs(img.path)}">`,
+    `<meta name="twitter:image" content="${ogImage}">`,
     `<meta name="twitter:image:alt" content="${esc(img.alt)}">`,
     `<script type="application/ld+json">${jsonForScript(graphFor(page, title, description))}</script>`,
   ].join('\n');
@@ -473,9 +494,14 @@ export function applySeo(html: string, route: string): string {
     .replace(/[ \t]*<link\s+rel="canonical"[^>]*>\s*/gi, '')
     .replace(/[ \t]*<link\s+rel="manifest"[^>]*>\s*/gi, '')
     .replace(/[ \t]*<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[^>]*>\s*/gi, '')
-    .replace(/[ \t]*<meta\s+name="(?:robots|author)"[^>]*>\s*/gi, '')
+    .replace(/[ \t]*<meta\s+name="(?:robots|author|application-name|apple-mobile-web-app-title)"[^>]*>\s*/gi, '')
     .replace(/[ \t]*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
-  return cleaned.replace(/(<meta\s+name="description"[^>]*>)/i, `$1\n${headFor(page, title, description)}\n`);
+  // Icons the page does not set itself: a home-screen icon for iOS and Android, and a 192 px icon
+  // (Google shows a site's icon in search results only from 48 px up).
+  const icons: string[] = [];
+  if (!/rel="apple-touch-icon"/i.test(cleaned)) icons.push(`<link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png">`);
+  if (/href="\/brand\/favicon\.png"/i.test(cleaned)) icons.push(`<link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">`);
+  return cleaned.replace(/(<meta\s+name="description"[^>]*>)/i, `$1\n${headFor(page, title, description, icons)}\n`);
 }
 
 function sitemapXml(): string {

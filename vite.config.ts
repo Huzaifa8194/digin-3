@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-import { seo } from './tools/seo';
+import { ORIGIN, seo } from './tools/seo';
 import { ctLinksHTML, docCardsHTML, docColumnHTML, docHeadline, docLab, docLabCopy } from './src/appsiege/doc';
 
-// Public address of the live site. Canonical links, Open Graph tags, the sitemap and
-// robots.txt were written for the Vercel preview; the build points them here instead.
-const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://www.digiinn360.com').replace(/\/$/, '');
+// Public address of the site this build is for (see resolveOrigin in tools/seo.ts). A few
+// hand-written pages still name the Vercel address; the build points them here instead.
+const SITE_ORIGIN = ORIGIN;
 const PREVIEW_ORIGIN = 'https://digin-3.vercel.app';
 
 function productionOrigin(): Plugin {

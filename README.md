@@ -8,13 +8,13 @@ Vite site plus a small Django backend (`backend/`) for the contact/demo forms, a
 npm run package
 ```
 
-Creates `release/digiinn360-website.zip` (backend + built site, no secrets) and puts the client guides next to it: `START-HERE` (install guide) and `SECURITY` (hosting checklist), each as `.md` and `.pdf`. They are inside the zip too. The PDFs are made from `backend/*.md` by `npm run docs`; edit the Markdown, never the PDFs.
+Creates `release/digiinn360-website.zip` (backend + built site, no secrets) and puts the client guides next to it: `START-HERE` (install guide) and `SECURITY` (hosting checklist), each as `.md` and `.pdf`. They are inside the zip too. Nothing else is left in `release/`. The PDFs are made from `backend/*.md` by `npm run docs`; edit the Markdown, never the PDFs.
 
 Local backend: `cd backend && py -3.12 -m venv .venv && .venv\Scripts\pip install -r requirements.txt`, then `DJANGO_DEBUG=true .venv/Scripts/python manage.py migrate` and `runserver 127.0.0.1:8765`. `npm run dev` proxies `/api` there. Tests: `DJANGO_DEBUG=true .venv/Scripts/python manage.py test`. Dependencies: edit `backend/requirements.in`, then `pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements.txt requirements.in` (checksum-pinned). Hosting security checklist: `backend/SECURITY.md`.
 
 ## Deploy on Vercel (optional)
 
-The same backend also runs on Vercel: `vercel.json` sends every request to `api/index.py` (Django), so pages keep their security headers. Postgres via `DATABASE_URL` (Neon), database cache shared by all instances, visitor IP from Vercel's `X-Forwarded-For`. Python packages: `pyproject.toml` + `uv.lock` (same versions as `backend/requirements.in` plus psycopg; a test checks they match). One-time database setup from a PC: `python -m uv run --frozen python tools/vercel_setup.py`. Step-by-step guide: `VERCEL.md` (also as PDF, copied next to the release zip). The cPanel zip does not contain any of this.
+The same backend also runs on Vercel: `vercel.json` sends every request to `api/index.py` (Django), so pages keep their security headers. Postgres via `DATABASE_URL` (Neon), database cache shared by all instances, visitor IP from Vercel's `X-Forwarded-For`. Python packages: `pyproject.toml` + `uv.lock` (same versions as `backend/requirements.in` plus psycopg; a test checks they match). One-time database setup from a PC: `python -m uv run --frozen python tools/vercel_setup.py`. Step-by-step guide: `VERCEL.md` (also as PDF; not part of the cPanel release). The cPanel zip does not contain any of this.
 
 ## SEO
 
@@ -24,8 +24,10 @@ Method: the open-source [claude-seo](https://github.com/AgriciDaniel/claude-seo)
 - `tools/seo.ts` (a Vite plugin) generates everything else into the served HTML: canonical, robots, Open Graph and Twitter tags with image size and alt, the manifest link, and one JSON-LD `@graph` per page (Organization, WebSite, WebPage, BreadcrumbList, plus the services catalogue, product list, team, software/product and the AeroNexus film). At build it also writes `sitemap.xml` (git `lastmod`, image entries), `robots.txt` and `llms.txt`. Add a page there when you add one to `vite.config.ts`.
 - Add the company's social profile URLs to `SAME_AS` in `tools/seo.ts`.
 - `/appsiege/` copy is baked into its HTML at build (`src/appsiege/doc.ts`), so it is readable without JavaScript.
-- Product share images: `npm run build`, `npx vite preview --port 5211`, then `npm run og` re-renders `public/<product>/og.jpg` from the live pages.
-- `npm run build && npm run test:seo` checks every page: lengths, uniqueness, one H1, canonical, social tags, image files, JSON-LD references, noindex on design and 404 pages, sitemap and robots.
+- Site address in the tags: `SITE_ORIGIN` if set; on Vercel the project's production domain (`digin-3.vercel.app`, or its custom domain once one is added in Vercel); otherwise `https://www.digiinn360.com` (cPanel builds). Link previews follow `og:url`, so it must be the address actually serving this site. Vercel preview deployments get `noindex`.
+- Share cards (the preview when a link is posted on WhatsApp, LinkedIn, Facebook, X, Slack ...): one designed 1200x630 card per page in `public/og/<page>.jpg`, each under 200 KB. To re-render: `npm run build`, `npx vite preview --host 127.0.0.1 --port 5211`, then `npm run og`. Card copy and colours are in `tools/render-og.mjs`.
+- After a change goes live, refresh cached previews with the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) (also used by WhatsApp and Instagram) and the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/); X and Slack refresh on their own within about a day.
+- `npm run build && npm run test:seo` checks every page: lengths, uniqueness, one H1, canonical, social tags, share card size and dimensions, icons, JSON-LD references, noindex on design and 404 pages, sitemap, robots and favicon.
 
 ## Start
 

@@ -18,8 +18,21 @@ const strip = (s) => s.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<sty
 
 test('dist exists', () => assert.ok(existsSync(join(DIST, 'index.html')), 'run npm run build first'));
 
+// Width and height from a JPEG's SOF marker.
+function jpegSize(buf) {
+  assert.ok(buf[0] === 0xff && buf[1] === 0xd8, 'share card is a JPEG');
+  for (let i = 2; i < buf.length;) {
+    const marker = buf[i + 1];
+    const len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    i += 2 + len;
+  }
+  return null;
+}
+
 const titles = new Set();
 const descriptions = new Set();
+const ogImages = new Set();
 for (const route of PAGES) {
   test(`on-page SEO ${route}`, () => {
     const html = read(route);
@@ -47,6 +60,17 @@ for (const route of PAGES) {
     const ogImage = meta(html, 'property', 'og:image');
     assert.ok(ogImage.startsWith(ORIGIN + '/'), 'absolute og:image');
     assert.ok(existsSync(fileFor(ogImage)), `og:image file missing: ${ogImage}`);
+    // Share cards: one card per page, JPEG 1200x630, small enough for WhatsApp (it drops large images).
+    assert.equal(meta(html, 'property', 'og:image:secure_url'), ogImage);
+    assert.equal(meta(html, 'name', 'twitter:image'), ogImage);
+    const card = readFileSync(fileFor(ogImage));
+    assert.ok(card.length < 300 * 1024, `share card too large for WhatsApp: ${Math.round(card.length / 1024)} KB`);
+    assert.deepEqual(jpegSize(card), [1200, 630], 'share card is 1200x630');
+    assert.equal(meta(html, 'property', 'og:image:width'), '1200');
+    assert.equal(meta(html, 'property', 'og:image:height'), '630');
+    assert.ok(!ogImages.has(ogImage), 'each page has its own share card'); ogImages.add(ogImage);
+    assert.match(html, /<link rel="apple-touch-icon"/, 'apple-touch-icon');
+    assert.match(html, /<meta name="theme-color"/, 'theme-color');
     assert.ok(!/digin-3\.vercel\.app/.test(html), 'preview origin leaked');
   });
 
@@ -105,4 +129,5 @@ test('sitemap, robots, llms.txt', () => {
   assert.ok(readFileSync(join(DIST, 'llms.txt'), 'utf8').startsWith('# Digiinn360'));
   const manifest = JSON.parse(readFileSync(join(DIST, 'site.webmanifest'), 'utf8'));
   for (const icon of manifest.icons) assert.ok(existsSync(join(DIST, icon.src)), `manifest icon ${icon.src}`);
+  assert.ok(existsSync(join(DIST, 'favicon.ico')), 'favicon.ico at the root');
 });
