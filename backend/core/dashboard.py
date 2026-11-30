@@ -1,6 +1,7 @@
 """Admin dashboard data, sidebar and environment badge (Unfold callbacks)."""
 from __future__ import annotations
 
+import os
 from datetime import timedelta
 
 from django.conf import settings
@@ -12,6 +13,8 @@ from django.utils import timezone
 def environment_badge(request):
     if settings.DEBUG:
         return ["Development", "warning"]
+    if getattr(settings, "ON_VERCEL", False) and os.environ.get("VERCEL_ENV") != "production":
+        return ["Vercel preview", "warning"]
     return ["Live", "success"]
 
 

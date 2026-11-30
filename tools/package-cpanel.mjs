@@ -26,11 +26,13 @@ if (!existsSync(join(dist, 'index.html'))) {
   console.error('dist/ is missing. Run `npm run build` first (or use `npm run package`).');
   process.exit(1);
 }
+// cPanel guides (inside the zip and next to it) and the optional Vercel guide (next to it only).
 const GUIDES = ['START-HERE', 'SECURITY'].flatMap((n) => [`${n}.md`, `${n}.pdf`]);
-for (const n of ['START-HERE', 'SECURITY']) {
-  const md = join(backend, `${n}.md`), pdf = join(backend, `${n}.pdf`);
+const EXTRA_GUIDES = ['VERCEL.md', 'VERCEL.pdf'];
+for (const [dir, n] of [[backend, 'START-HERE'], [backend, 'SECURITY'], [root, 'VERCEL']]) {
+  const md = join(dir, `${n}.md`), pdf = join(dir, `${n}.pdf`);
   if (!existsSync(pdf) || statSync(pdf).mtimeMs < statSync(md).mtimeMs) {
-    console.error(`backend/${n}.pdf is missing or older than ${n}.md. Run \`npm run docs\` first (or use \`npm run package\`).`);
+    console.error(`${relative(root, pdf)} is missing or older than ${n}.md. Run \`npm run docs\` first (or use \`npm run package\`).`);
     process.exit(1);
   }
 }
@@ -38,7 +40,7 @@ for (const n of ['START-HERE', 'SECURITY']) {
 // Clear only our own outputs: on Windows the release folder itself may be held open by another program.
 rmSync(out, { recursive: true, force: true, maxRetries: 5 });
 rmSync(zip, { force: true, maxRetries: 5 });
-for (const g of GUIDES) rmSync(join(releaseDir, g), { force: true, maxRetries: 5 });
+for (const g of [...GUIDES, ...EXTRA_GUIDES]) rmSync(join(releaseDir, g), { force: true, maxRetries: 5 });
 mkdirSync(out, { recursive: true });
 
 cpSync(backend, out, {
@@ -138,6 +140,7 @@ function writeZip(zipPath, baseDir, topName) {
 
 const count = writeZip(zip, releaseDir, name);
 for (const g of GUIDES) cpSync(join(out, g), join(releaseDir, g));
+for (const g of EXTRA_GUIDES) cpSync(join(root, g), join(releaseDir, g));
 console.log(`Package folder: ${relative(root, out)}`);
 console.log(`Upload this file: ${relative(root, zip)} (${count} files)`);
-console.log(`Guides for the client, next to the zip: ${GUIDES.join(', ')}`);
+console.log(`Guides next to the zip: ${[...GUIDES, ...EXTRA_GUIDES].join(', ')}`);

@@ -6,16 +6,32 @@ Every secret and every host-specific value comes from the environment (see
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
 from .env import env, env_bool, env_int, env_list, load_env
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_env(BASE_DIR / ".env")
+if not os.environ.get("VERCEL"):  # on Vercel, settings come only from its environment variables
+    load_env(Path(os.environ.get("DJANGO_ENV_FILE") or BASE_DIR / ".env"))
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
+
+# Two supported hosts, one codebase:
+#   cPanel (Passenger): MySQL, file cache, log files, .env file.
+#   Vercel (serverless): Postgres via DATABASE_URL, cache in the database (shared by
+#   every instance), logs to Vercel's log viewer, read-only disk, settings from
+#   Vercel's environment variables. Vercel sets VERCEL=1 in every deployment.
+ON_VERCEL = env("HOSTING", "vercel" if os.environ.get("VERCEL") else "cpanel").lower() == "vercel"
+
+
+def _vercel_hosts() -> list[str]:
+    """Hostnames Vercel gives this deployment (production, branch and per-deploy URLs)."""
+    names = ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL")
+    return [h for h in (env(n).lower().removeprefix("https://").strip("/") for n in names) if h]
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
@@ -27,9 +43,17 @@ elif not DEBUG and len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be at least 50 characters.")
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", ["127.0.0.1", "localhost"] if DEBUG else [])
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if ON_VERCEL:
+    # Custom domains go in DJANGO_ALLOWED_HOSTS; Vercel's own URLs are added here.
+    for _host in _vercel_hosts():
+        if _host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host)
+    CSRF_TRUSTED_ORIGINS += [f"https://{h}" for h in ALLOWED_HOSTS if f"https://{h}" not in CSRF_TRUSTED_ORIGINS]
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS is not set.")
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if not DEBUG and any(h == "*" or h.startswith(".") for h in ALLOWED_HOSTS):
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must list exact hostnames, not wildcards.")
 
 # Admin lives under an unadvertised path. 2FA + lockout are the real controls.
 ADMIN_PATH = env("DJANGO_ADMIN_PATH", "digibe").strip("/") or "digibe"
@@ -47,15 +71,23 @@ else:
     FRONTEND_DIR = BASE_DIR.parent / "dist"
 
 # Public address of the site, used in links inside notification emails.
-SITE_URL = env("SITE_URL", "https://www.digiinn360.com")
+_default_site_url = "https://www.digiinn360.com"
+if ON_VERCEL and env("VERCEL_PROJECT_PRODUCTION_URL"):
+    _default_site_url = f"https://{_vercel_hosts()[0]}"
+SITE_URL = env("SITE_URL", _default_site_url)
 
 # Where requests really come from. Leave REMOTE_ADDR unless a proxy/CDN
 # (e.g. Cloudflare -> HTTP_CF_CONNECTING_IP) sits in front of Apache.
-CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", "REMOTE_ADDR")
-# Proxy headers are only believed from these addresses ("cloudflare" = Cloudflare's ranges).
-TRUSTED_PROXY_CIDRS = env_list("TRUSTED_PROXY_CIDRS")
+# On Vercel every request passes Vercel's edge, which overwrites X-Forwarded-For
+# with the visitor's address (visitors cannot fake it), and serves HTTPS only.
+CLIENT_IP_HEADER = env("CLIENT_IP_HEADER", "HTTP_X_FORWARDED_FOR" if ON_VERCEL else "REMOTE_ADDR")
+# Proxy headers are only believed from these addresses ("cloudflare" = Cloudflare's ranges,
+# "vercel" = every request, which is only true on Vercel).
+TRUSTED_PROXY_CIDRS = env_list("TRUSTED_PROXY_CIDRS", ["vercel"] if ON_VERCEL else [])
 if CLIENT_IP_HEADER != "REMOTE_ADDR" and not TRUSTED_PROXY_CIDRS:
     raise ImproperlyConfigured("CLIENT_IP_HEADER needs TRUSTED_PROXY_CIDRS (e.g. 'cloudflare').")
+if "vercel" in [c.lower() for c in TRUSTED_PROXY_CIDRS] and not ON_VERCEL:
+    raise ImproperlyConfigured("TRUSTED_PROXY_CIDRS=vercel is only valid on Vercel.")
 
 INSTALLED_APPS = [
     "unfold.apps.BasicAppConfig",  # NOT "unfold": that swaps in its own admin site (no 2FA)
@@ -79,6 +111,7 @@ MIDDLEWARE = [
     "core.middleware.ProxyHeadersMiddleware",
     # Outermost so headers also land on files WhiteNoise serves.
     "core.middleware.SecurityHeadersMiddleware",
+    "core.middleware.AllowedHostsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "core.middleware.AdminIPAllowListMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -111,8 +144,40 @@ TEMPLATES = [
 ]
 
 # --- Database -----------------------------------------------------------------
-DB_ENGINE = env("DB_ENGINE", "sqlite" if DEBUG else "mysql").lower()
-if DB_ENGINE == "mysql":
+# cPanel: MySQL from DB_* settings. Vercel: Postgres from DATABASE_URL (Vercel's Neon
+# integration sets it). DATABASE_URL also works elsewhere, e.g. for the Vercel setup
+# script run from a PC.
+DATABASE_URL = env("DATABASE_URL") or env("POSTGRES_URL")
+DB_ENGINE = env("DB_ENGINE", "postgres" if DATABASE_URL else ("sqlite" if DEBUG else "mysql")).lower()
+if ON_VERCEL and DB_ENGINE != "postgres":
+    raise ImproperlyConfigured("On Vercel, connect a Postgres database (DATABASE_URL).")
+if DB_ENGINE == "postgres":
+    _url = urlsplit(DATABASE_URL)
+    if _url.scheme not in ("postgres", "postgresql") or not _url.hostname or not _url.path.strip("/"):
+        raise ImproperlyConfigured("DATABASE_URL must look like postgresql://user:password@host/dbname")
+    _options = dict(parse_qsl(_url.query))
+    _local = _url.hostname in ("localhost", "127.0.0.1", "::1") or env_bool("DB_ALLOW_PLAINTEXT", False)
+    # Always encrypted off this machine: never weaker than "require" (verify-full also accepted).
+    _options.setdefault("sslmode", "prefer" if _local else "require")
+    if not _local and _options["sslmode"] in ("disable", "allow", "prefer"):
+        raise ImproperlyConfigured("DATABASE_URL must use sslmode=require (or verify-full).")
+    _options["prepare_threshold"] = None  # safe behind connection poolers (PgBouncer)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(_url.path.lstrip("/")),
+            "USER": unquote(_url.username or ""),
+            "PASSWORD": unquote(_url.password or ""),
+            "HOST": _url.hostname,
+            "PORT": str(_url.port or 5432),
+            # Serverless: no persistent connections; the pooler keeps them.
+            "CONN_MAX_AGE": 0 if ON_VERCEL else 60,
+            "CONN_HEALTH_CHECKS": True,
+            "DISABLE_SERVER_SIDE_CURSORS": True,
+            "OPTIONS": _options,
+        }
+    }
+elif DB_ENGINE == "mysql":
     if env("DB_DRIVER", "pymysql").lower() == "pymysql":
         import pymysql
 
@@ -145,20 +210,34 @@ elif DB_ENGINE == "sqlite":
         }
     }
 else:
-    raise ImproperlyConfigured("DB_ENGINE must be 'mysql' or 'sqlite'.")
+    raise ImproperlyConfigured("DB_ENGINE must be 'mysql', 'postgres' or 'sqlite'.")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# File cache: shared between Passenger worker processes, no extra table needed.
+# The cache holds rate-limit counters and used CAPTCHA puzzles, so it must be shared
+# by every process that answers requests.
 VAR_DIR = BASE_DIR / "var"
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-        "LOCATION": str(VAR_DIR / "cache"),
-        "TIMEOUT": 3600,
-        "OPTIONS": {"MAX_ENTRIES": 5000},
+if ON_VERCEL:
+    # Many short-lived instances and a read-only disk: keep it in the database
+    # (table created by migrations).
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache",
+            "TIMEOUT": 3600,
+            "OPTIONS": {"MAX_ENTRIES": 200000, "CULL_FREQUENCY": 10},
+        }
     }
-}
+else:
+    # File cache: shared between Passenger worker processes, no extra table needed.
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+            "LOCATION": str(VAR_DIR / "cache"),
+            "TIMEOUT": 3600,
+            "OPTIONS": {"MAX_ENTRIES": 5000},
+        }
+    }
 
 # --- Authentication -----------------------------------------------------------
 AUTHENTICATION_BACKENDS = [
@@ -204,7 +283,7 @@ CSRF_FAILURE_VIEW = "core.views.csrf_failure"
 
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", not DEBUG)
 SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
-if env_bool("TRUST_X_FORWARDED_PROTO", False):  # honoured only from TRUSTED_PROXY_CIDRS
+if env_bool("TRUST_X_FORWARDED_PROTO", ON_VERCEL):  # honoured only from TRUSTED_PROXY_CIDRS
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0 if DEBUG else 31536000)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
@@ -284,14 +363,16 @@ LEADS_FORM_TOKEN_MAX_AGE = 2 * 3600
 
 # --- Logging ----------------------------------------------------------------------
 LOG_DIR = BASE_DIR / "logs"
-LOG_DIR.mkdir(exist_ok=True)
-VAR_DIR.mkdir(exist_ok=True)
+if not ON_VERCEL:  # Vercel's disk is read-only; its log viewer keeps the console output
+    LOG_DIR.mkdir(exist_ok=True)
+    VAR_DIR.mkdir(exist_ok=True)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
         "plain": {"format": "{asctime} {levelname} {name} {message}", "style": "{"},
     },
+    "filters": {"no_traceback": {"()": "config.logfilters.NoTraceback"}},
     "handlers": {
         "console": {"class": "logging.StreamHandler", "formatter": "plain"},
         "app_file": {
@@ -314,11 +395,18 @@ LOGGING = {
     "loggers": {
         "django": {"handlers": ["console", "app_file"], "level": "WARNING"},
         "django.security": {"handlers": ["security_file", "console"], "level": "WARNING", "propagate": False},
+        "django.security.DisallowedHost": {
+            "handlers": ["security_file"], "level": "WARNING", "filters": ["no_traceback"], "propagate": False,
+        },
         "axes": {"handlers": ["security_file"], "level": "INFO", "propagate": False},
         "digiinn.security": {"handlers": ["security_file", "console"], "level": "INFO", "propagate": False},
         "digiinn": {"handlers": ["app_file", "console"], "level": "INFO"},
     },
 }
+if ON_VERCEL:
+    LOGGING["handlers"] = {"console": LOGGING["handlers"]["console"]}
+    for _logger in LOGGING["loggers"].values():
+        _logger["handlers"] = ["console"]
 
 # --- Admin look -----------------------------------------------------------------
 UNFOLD = {

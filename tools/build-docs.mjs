@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const DOCS = ['START-HERE', 'SECURITY'].map((name) => ({
-  md: join(root, 'backend', `${name}.md`),
-  pdf: join(root, 'backend', `${name}.pdf`),
+export const DOCS = [['backend', 'START-HERE'], ['backend', 'SECURITY'], ['.', 'VERCEL']].map(([dir, name]) => ({
+  md: join(root, dir, `${name}.md`),
+  pdf: join(root, dir, `${name}.pdf`),
 }));
 
 // ---- A small Markdown reader for the subset these guides use -------------------------------

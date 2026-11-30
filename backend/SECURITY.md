@@ -101,7 +101,7 @@ For your IT person. Mapped to the OWASP Top 10 (2025):
   fill time; per-address limits (5 per 10 minutes, 20 per day); link-spam
   detection.
 - **Configuration:** debug off; secrets only in `.env` (readable by the
-  account owner only); HTTPS forced with HSTS; secure, HttpOnly, SameSite
+  account owner only); the Host header checked on every request; HTTPS forced with HSTS; secure, HttpOnly, SameSite
   cookies with the `__Host-` prefix; strict Content-Security-Policy with
   hashed inline scripts; clickjacking, MIME-sniffing and permission headers;
   no file uploads at all.
@@ -116,5 +116,9 @@ For your IT person. Mapped to the OWASP Top 10 (2025):
   two-step login resets.
 - **Errors:** plain error pages that reveal nothing; oversized or malformed
   requests are rejected.
+- **Hosting:** the same code and protection on cPanel or Vercel (see
+  VERCEL.md); on Vercel the rate limits and used CAPTCHA puzzles are shared
+  by every instance through the database, and the database connection must
+  be encrypted.
 - **Vulnerability reports:** `/.well-known/security.txt` asks researchers to
   write to procurement@digiinn360.com.

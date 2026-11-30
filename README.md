@@ -12,6 +12,10 @@ Creates `release/digiinn360-website.zip` (backend + built site, no secrets) and 
 
 Local backend: `cd backend && py -3.12 -m venv .venv && .venv\Scripts\pip install -r requirements.txt`, then `DJANGO_DEBUG=true .venv/Scripts/python manage.py migrate` and `runserver 127.0.0.1:8765`. `npm run dev` proxies `/api` there. Tests: `DJANGO_DEBUG=true .venv/Scripts/python manage.py test`. Dependencies: edit `backend/requirements.in`, then `pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements.txt requirements.in` (checksum-pinned). Hosting security checklist: `backend/SECURITY.md`.
 
+## Deploy on Vercel (optional)
+
+The same backend also runs on Vercel: `vercel.json` sends every request to `api/index.py` (Django), so pages keep their security headers. Postgres via `DATABASE_URL` (Neon), database cache shared by all instances, visitor IP from Vercel's `X-Forwarded-For`. Python packages: `pyproject.toml` + `uv.lock` (same versions as `backend/requirements.in` plus psycopg; a test checks they match). One-time database setup from a PC: `python -m uv run --frozen python tools/vercel_setup.py`. Step-by-step guide: `VERCEL.md` (also as PDF, copied next to the release zip). The cPanel zip does not contain any of this.
+
 ## SEO
 
 Method: the open-source [claude-seo](https://github.com/AgriciDaniel/claude-seo) skill (MIT): on-page checks, schema rules, technical and AI-crawler guidance.

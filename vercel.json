@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build && node tools/vercel-build.mjs",
+  "outputDirectory": "vercel-static",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{backend,dist}/**",
+      "excludeFiles": "{src,docs,tests,tools,public,release,node_modules,.venv,backend/.venv,backend/logs,backend/var,backend/tmp,backend/site,backend/staticfiles}/**",
+      "maxDuration": 15
+    }
+  },
+  "regions": ["sin1"],
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+}

@@ -6,3 +6,6 @@ dist/
 _archive/
 release/
 backend/.venv/
+vercel-static/
+.vercel/
+.venv/

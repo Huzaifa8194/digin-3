@@ -56,7 +56,28 @@ class SecurityHeadersMiddleware:
         if _is_admin_path(path) or path.startswith("/api/"):
             response["Cache-Control"] = "no-store"
             response["X-Robots-Tag"] = "noindex, nofollow"
+        elif (
+            settings.ON_VERCEL
+            and response.status_code == 200
+            and "immutable" in response.get("Cache-Control", "")
+            and not response.cookies
+        ):
+            # Fingerprinted site files (/assets/name-hash.js) never change: let Vercel's CDN
+            # keep them, security headers included, instead of running Django each time.
+            response["Vercel-CDN-Cache-Control"] = "public, max-age=31536000, immutable"
         return response
+
+
+class AllowedHostsMiddleware:
+    """Checks the Host header on every request, including the site pages WhiteNoise
+    serves before Django's own check would run. Unknown hosts get 400."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        request.get_host()  # raises DisallowedHost -> 400 for hosts not in ALLOWED_HOSTS
+        return self.get_response(request)
 
 
 class AdminIPAllowListMiddleware:

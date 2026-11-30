@@ -1,0 +1,45 @@
+# Files never uploaded by `vercel deploy` from this PC. (Deploying from GitHub
+# only ever uses committed files.) Secrets first:
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+*.sqlite3
+*.sql
+*.sql.gz
+*.bak
+**/FIRST-ADMIN-PASSWORD*
+.vercel/.env*
+# Local builds and tools
+node_modules
+/dist
+/release
+/vercel-static
+backend/.venv
+/.venv
+backend/logs
+backend/var
+backend/tmp
+backend/site
+backend/staticfiles
+**/__pycache__
+/.shots
+/.jury
+/_archive
+# Not part of the website
+/AndroidSdk
+/Digin-Promotional
+/Team Members
+/*-promo
+/brag-output-*
+/digiinn360-*
+/the-tug-path-traced-ad
+/aeronexus-app-icon*
+/appsiege-runlog
+/.hyperframes
+/.media
+/.taste-skill
+/.claude
+/logo.png
+/*.zip

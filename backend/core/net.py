@@ -4,6 +4,8 @@ Proxy headers (CF-Connecting-IP, X-Forwarded-For, X-Forwarded-Proto) are only
 believed when the request really arrives from a trusted proxy listed in
 ``TRUSTED_PROXY_CIDRS``; ``ProxyHeadersMiddleware`` strips them otherwise, so
 a visitor talking to the server directly cannot fake their IP or HTTPS.
+On Vercel ("vercel"), every request comes through Vercel's edge, which sets
+X-Forwarded-For itself.
 """
 from __future__ import annotations
 
@@ -37,6 +39,8 @@ def _valid_ip(value: str) -> str | None:
 def trusted_proxy_networks() -> tuple:
     nets = []
     for item in getattr(settings, "TRUSTED_PROXY_CIDRS", []):
+        if item.lower() == "vercel":
+            continue
         ranges = CLOUDFLARE_RANGES if item.lower() == "cloudflare" else [item]
         for cidr in ranges:
             try:
@@ -46,7 +50,17 @@ def trusted_proxy_networks() -> tuple:
     return tuple(nets)
 
 
+def behind_vercel() -> bool:
+    """On Vercel the function is reachable only through Vercel's edge, which
+    overwrites X-Forwarded-For so visitors cannot fake their address."""
+    return getattr(settings, "ON_VERCEL", False) and "vercel" in [
+        c.lower() for c in getattr(settings, "TRUSTED_PROXY_CIDRS", [])
+    ]
+
+
 def from_trusted_proxy(request: HttpRequest) -> bool:
+    if behind_vercel():
+        return True
     ip = _valid_ip(request.META.get("REMOTE_ADDR", ""))
     if not ip:
         return False

@@ -177,6 +177,7 @@ def main() -> None:
     say("      ok")
     say("[3/6] Creating / updating database tables")
     call_command("migrate", interactive=False, verbosity=1)
+    call_command("createcachetable", verbosity=0)  # only if the database cache is configured
     from leads.models import SiteSettings
 
     SiteSettings.load()

@@ -204,3 +204,133 @@ class MovedPageRedirectTests(TestCase):
             res = self.client.get(old)
             self.assertEqual(res.status_code, 301, old)
             self.assertEqual(res["Location"], new, old)
+
+
+class VercelHostingTests(TestCase):
+    """The same code runs on cPanel and Vercel; these pin the Vercel differences."""
+
+    def _settings_under(self, extra_env: dict) -> dict:
+        """Import the settings module in a clean subprocess with the given environment."""
+        import json
+        import os
+        import subprocess
+        import sys
+
+        # Only what Python itself needs: no settings leak in from this process or a local .env.
+        keep = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "HOME", "USERPROFILE", "VIRTUAL_ENV", "PYTHONPATH", "LANG")
+        env = {k: os.environ[k] for k in keep if k in os.environ}
+        env.update({"DJANGO_SECRET_KEY": "x" * 60, "DJANGO_ENV_FILE": "no-such-file", **extra_env})
+        code = (
+            "import json, config.settings as s;"
+            "print(json.dumps({'hosts': s.ALLOWED_HOSTS, 'csrf': s.CSRF_TRUSTED_ORIGINS, 'cache': s.CACHES['default']['BACKEND'],"
+            "'ip': s.CLIENT_IP_HEADER, 'proxies': s.TRUSTED_PROXY_CIDRS, 'proto': list(getattr(s, 'SECURE_PROXY_SSL_HEADER', []) or []),"
+            "'db': s.DATABASES['default']['ENGINE'], 'ssl': s.DATABASES['default'].get('OPTIONS', {}).get('sslmode'),"
+            "'logs': sorted(s.LOGGING['handlers']), 'site': s.SITE_URL}))"
+        )
+        result = subprocess.run([sys.executable, "-c", code], cwd=str(settings.BASE_DIR), env=env, capture_output=True, text=True)
+        if result.returncode:
+            return {"error": result.stderr.strip().splitlines()[-1]}
+        return json.loads(result.stdout.strip().splitlines()[-1])
+
+    def test_vercel_settings(self):
+        s = self._settings_under({
+            "VERCEL": "1",
+            "VERCEL_PROJECT_PRODUCTION_URL": "digin.vercel.app",
+            "VERCEL_URL": "digin-abc123.vercel.app",
+            "DATABASE_URL": "postgresql://u:p%40ss@ep-x.neon.tech/neondb?sslmode=require&channel_binding=require",
+        })
+        self.assertNotIn("error", s, s)
+        self.assertEqual(s["hosts"], ["digin.vercel.app", "digin-abc123.vercel.app"])
+        self.assertIn("https://digin.vercel.app", s["csrf"])
+        self.assertEqual(s["cache"], "django.core.cache.backends.db.DatabaseCache")  # shared by all instances
+        self.assertEqual((s["ip"], s["proxies"]), ("HTTP_X_FORWARDED_FOR", ["vercel"]))
+        self.assertEqual(s["proto"], ["HTTP_X_FORWARDED_PROTO", "https"])
+        self.assertEqual((s["db"], s["ssl"]), ("django.db.backends.postgresql", "require"))
+        self.assertEqual(s["logs"], ["console"])  # read-only disk
+        self.assertEqual(s["site"], "https://digin.vercel.app")
+
+    def test_vercel_refuses_unsafe_database_settings(self):
+        base = {"VERCEL": "1", "VERCEL_URL": "digin-abc.vercel.app"}
+        self.assertIn("Postgres", self._settings_under(base).get("error", ""))
+        weak = self._settings_under({**base, "DATABASE_URL": "postgresql://u:p@db.example.com/x?sslmode=disable"})
+        self.assertIn("sslmode", weak.get("error", ""))
+
+    def test_cpanel_unchanged_and_vercel_trust_not_allowed_there(self):
+        s = self._settings_under({"DJANGO_ALLOWED_HOSTS": "digiinn360.com", "DB_NAME": "n", "DB_USER": "u", "DB_PASSWORD": "p"})
+        self.assertNotIn("error", s, s)
+        self.assertEqual(s["cache"], "django.core.cache.backends.filebased.FileBasedCache")
+        self.assertEqual((s["ip"], s["proxies"], s["proto"]), ("REMOTE_ADDR", [], []))
+        self.assertEqual(s["db"], "django.db.backends.mysql")
+        bad = self._settings_under({"DJANGO_ALLOWED_HOSTS": "digiinn360.com", "DB_NAME": "n", "DB_USER": "u", "DB_PASSWORD": "p",
+                                    "CLIENT_IP_HEADER": "HTTP_X_FORWARDED_FOR", "TRUSTED_PROXY_CIDRS": "vercel"})
+        self.assertIn("only valid on Vercel", bad.get("error", ""))
+        wild = self._settings_under({"DJANGO_ALLOWED_HOSTS": ".vercel.app", "DB_NAME": "n", "DB_USER": "u", "DB_PASSWORD": "p"})
+        self.assertIn("wildcards", wild.get("error", ""))
+
+    def test_vercel_forwarded_for_is_used_only_on_vercel(self):
+        from django.test import RequestFactory
+
+        from core.middleware import ProxyHeadersMiddleware
+        from core.net import get_client_ip, trusted_proxy_networks
+
+        def client_ip():
+            seen = {}
+            mw = ProxyHeadersMiddleware(lambda r: seen.setdefault("ip", get_client_ip(r)) and None)
+            mw(RequestFactory().get("/", REMOTE_ADDR="127.0.0.1", HTTP_X_FORWARDED_FOR="203.0.113.50"))
+            return seen["ip"]
+
+        trusted_proxy_networks.cache_clear()
+        with override_settings(ON_VERCEL=True, CLIENT_IP_HEADER="HTTP_X_FORWARDED_FOR", TRUSTED_PROXY_CIDRS=["vercel"]):
+            self.assertEqual(client_ip(), "203.0.113.50")
+        with override_settings(ON_VERCEL=False, CLIENT_IP_HEADER="HTTP_X_FORWARDED_FOR", TRUSTED_PROXY_CIDRS=["vercel"]):
+            self.assertEqual(client_ip(), "127.0.0.1")  # header dropped: not behind Vercel
+        trusted_proxy_networks.cache_clear()
+
+    def test_cdn_caching_only_for_fingerprinted_files(self):
+        from django.http import HttpResponse
+        from django.test import RequestFactory
+
+        from core.middleware import SecurityHeadersMiddleware
+
+        def run(path, cache_control):
+            response = HttpResponse("x")
+            response["Cache-Control"] = cache_control
+            return SecurityHeadersMiddleware(lambda r: response)(RequestFactory().get(path))
+
+        with override_settings(ON_VERCEL=True):
+            asset = run("/assets/index-CJXXUoKF.js", "max-age=315360000, public, immutable")
+            self.assertIn("immutable", asset["Vercel-CDN-Cache-Control"])
+            self.assertIn("Content-Security-Policy", asset)
+            self.assertNotIn("Vercel-CDN-Cache-Control", run("/about/", "max-age=300, public"))
+            self.assertNotIn("Vercel-CDN-Cache-Control", run(f"/{settings.ADMIN_PATH}/x-abcdefgh12.js", "immutable"))
+        with override_settings(ON_VERCEL=False):
+            self.assertNotIn("Vercel-CDN-Cache-Control", run("/assets/index-CJXXUoKF.js", "max-age=315360000, public, immutable"))
+
+
+class VercelPackagesTests(TestCase):
+    def test_vercel_uses_the_same_pinned_versions_as_cpanel(self):
+        import re
+        import tomllib
+
+        root = settings.BASE_DIR.parent
+        project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        vercel = {re.split(r"[\[=]", d)[0].lower(): d.split("==")[1] for d in project["dependencies"]}
+        cpanel = {}
+        for line in (settings.BASE_DIR / "requirements.in").read_text(encoding="utf-8").splitlines():
+            line = line.split("#")[0].strip()
+            if "==" in line:
+                name, version = line.split("==")
+                cpanel[name.lower()] = version
+        self.assertEqual({k: v for k, v in vercel.items() if k != "psycopg"}, cpanel)
+        lock = (root / "uv.lock").read_text(encoding="utf-8")
+        for name, version in vercel.items():
+            self.assertRegex(lock, rf'name = "{re.escape(name)}"\nversion = "{re.escape(version)}"', name)
+
+
+class HostHeaderTests(TestCase):
+    def test_unknown_host_rejected_even_for_site_pages(self):
+        from django.test import Client
+
+        self.assertEqual(Client(HTTP_HOST="evil.example").get("/", secure=True).status_code, 400)
+        self.assertEqual(Client(HTTP_HOST="evil.example").get("/robots.txt", secure=True).status_code, 400)
+        self.assertNotEqual(Client().get("/", secure=True).status_code, 400)

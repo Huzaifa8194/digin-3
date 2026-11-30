@@ -1,0 +1,24 @@
+# Python packages for the Vercel deployment (api/index.py). Not used on cPanel,
+# which installs backend/requirements.txt.
+#
+# Same versions as backend/requirements.in, plus the Postgres driver. uv.lock pins
+# every package with checksums; Vercel installs exactly what it lists.
+# After changing versions here, run:  python -m uv lock
+[project]
+name = "digiinn360-website"
+version = "1.0.0"
+requires-python = "~=3.12.0"
+dependencies = [
+    "Django==5.2.19",
+    "django-unfold==0.110.1",
+    "django-axes==9.1.0",
+    "django-otp==1.7.5",
+    "qrcode==8.2",
+    "whitenoise==6.12.0",
+    "altcha==2.5.0",
+    "PyMySQL==1.2.4",
+    "psycopg[binary]==3.3.9",
+]
+
+[tool.uv]
+package = false
