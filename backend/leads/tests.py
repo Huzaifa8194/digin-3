@@ -208,3 +208,21 @@ class LeadAdminPagesTests(TestCase):
         self.assertContains(self.client.get(f"{base}{partner.pk}/change/"), "Partner details")
         self.assertNotContains(self.client.get(f"{base}{inquiry.pk}/change/"), "Partner details")
         self.assertEqual(self.client.get(f"/{dj.ADMIN_PATH}/").status_code, 200)
+
+    def test_view_only_staff_cannot_run_bulk_status_actions(self):
+        """Pentest 2026-11: 'Mark as spam' / 'Mark as contacted' needed only view access."""
+        from django.conf import settings as dj
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Permission
+
+        viewer = get_user_model().objects.create_user("viewer", "v@example.com", "a-long-password-123", is_staff=True)
+        viewer.user_permissions.add(Permission.objects.get(codename="view_lead"))
+        self.client.force_login(viewer)
+        lead = Lead.objects.create(kind="inquiry", name="Ali", email="a@x.example", message="hi")
+        url = f"/{dj.ADMIN_PATH}/leads/lead/"
+        page = self.client.get(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "mark_spam")
+        self.client.post(url, {"action": "mark_spam", "_selected_action": [lead.pk]})
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, Lead.Status.NEW)

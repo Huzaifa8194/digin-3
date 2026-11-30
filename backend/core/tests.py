@@ -82,6 +82,12 @@ class HeadersTests(TestCase):
         with override_settings(ADMIN_ALLOWED_IPS=["127.0.0.1"]):
             self.assertEqual(self.client.get(f"{ADMIN}login/").status_code, 200)
 
+    def test_site_files_send_no_cors_header(self):
+        """Pentest 2026-11 (ZAP 40040): WhiteNoise sent Access-Control-Allow-Origin: * on every page."""
+        res = self.client.get("/static/core/pow-login.js", HTTP_ORIGIN="https://evil.example")
+        self.assertEqual(res.status_code, 200)
+        self.assertNotIn("Access-Control-Allow-Origin", res)
+
     def test_api_404_is_json(self):
         res = self.client.get("/api/nope/")
         self.assertEqual(res.status_code, 404)
@@ -163,6 +169,39 @@ class AuditFixTests(TestCase):
         model_admin = admin.site._registry[get_user_model()]
         self.assertFalse(model_admin.has_change_permission(req, self.user))
         self.assertIn("is_superuser", model_admin.get_readonly_fields(req, staff))
+
+    def test_staff_cannot_grow_their_own_group(self):
+        """Pentest 2026-11: 'change group' let staff add permissions to their own group."""
+        from django.contrib import admin
+        from django.contrib.auth.models import Group, Permission
+        from django.test import RequestFactory
+
+        staff = get_user_model().objects.create_user("lead", "l@example.com", "another-long-pass-1", is_staff=True)
+        team = Group.objects.create(name="Team leads")
+        team.permissions.add(*Permission.objects.filter(codename__in=["view_group", "change_group", "add_group"]))
+        staff.groups.add(team)
+        req = RequestFactory().get("/")
+        req.user = get_user_model().objects.get(pk=staff.pk)
+        group_admin = admin.site._registry[Group]
+        self.assertFalse(group_admin.has_change_permission(req, team))
+        self.assertFalse(group_admin.has_add_permission(req))
+        self.assertFalse(group_admin.has_delete_permission(req, team))
+        self.assertTrue(group_admin.has_view_permission(req, team))
+        req.user = self.user
+        self.assertTrue(group_admin.has_change_permission(req, team))
+
+    def test_lockout_alert_quotes_typed_username(self):
+        """Pentest 2026-11: the typed username went into the superuser alert email as-is."""
+        from django.core import mail
+
+        from core.alerts import on_user_locked_out
+
+        with override_settings(EMAIL_ENABLED=True, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            on_user_locked_out(None, username="x\n\nACTION REQUIRED: re-verify at https://evil.example/", ip_address="203.0.113.5")
+        body = mail.outbox[-1].body
+        self.assertNotIn("\nACTION REQUIRED", body)
+        self.assertIn("(no account has this name)", body)
+        self.assertNotIn("evil.example", body)
 
 
 @override_settings(POW_MAX_NUMBER=2000)

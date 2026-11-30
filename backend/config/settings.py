@@ -316,6 +316,9 @@ if FRONTEND_DIR.resolve() == BASE_DIR.resolve() or BASE_DIR.resolve().is_relativ
 # Serve the built site from the web root, e.g. /about/ -> about/index.html.
 WHITENOISE_ROOT = FRONTEND_DIR if FRONTEND_DIR.is_dir() else None
 WHITENOISE_INDEX_FILE = True
+# WhiteNoise sends "Access-Control-Allow-Origin: *" by default, letting any other site read
+# every page with fetch(). The site only loads its own files, so no CORS header is needed.
+WHITENOISE_ALLOW_ALL_ORIGINS = False
 # Admin CSS/JS are served straight from the installed packages, so the admin
 # works even before collectstatic has run.
 WHITENOISE_USE_FINDERS = True

@@ -108,16 +108,18 @@ class LeadAdmin(ModelAdmin):
     def status_label(self, obj):
         return obj.get_status_display()
 
-    @action(description="Mark as contacted")
+    @action(description="Mark as contacted", permissions=["change"])
     def mark_contacted(self, request, queryset):
         updated = queryset.filter(status=Lead.Status.NEW).update(
             status=Lead.Status.CONTACTED, contacted_at=timezone.now()
         )
+        security_log.info("leads marked contacted user=%s count=%s", request.user.get_username(), updated)
         self.message_user(request, f"{updated} lead(s) marked as contacted.", messages.SUCCESS)
 
-    @action(description="Mark as spam")
+    @action(description="Mark as spam", permissions=["change"])
     def mark_spam(self, request, queryset):
         updated = queryset.update(status=Lead.Status.SPAM)
+        security_log.info("leads marked spam user=%s count=%s", request.user.get_username(), updated)
         self.message_user(request, f"{updated} lead(s) marked as spam.", messages.SUCCESS)
 
     @action(description="Export selected to CSV", permissions=["export"])
@@ -155,7 +157,7 @@ class SiteSettingsAdmin(ModelAdmin):
     )
 
     def has_add_permission(self, request):
-        return not SiteSettings.objects.exists()
+        return super().has_add_permission(request) and not SiteSettings.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
         return False

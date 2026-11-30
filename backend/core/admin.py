@@ -76,7 +76,18 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
 
 @admin.register(Group)
 class GroupAdmin(BaseGroupAdmin, ModelAdmin):
-    pass
+    """Groups carry permissions, so only superusers may change them. Otherwise a staff
+    member with "change group" could add permissions to a group they belong to and get
+    around the lock on their own user record."""
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 class ReadOnlyAdmin(ModelAdmin):
