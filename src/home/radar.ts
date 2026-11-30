@@ -115,13 +115,32 @@ void main(){
 
 type Layout = { cx: number; cy: number; r: number; cool: number; dim: number };
 
+/** The hero copy's right and bottom edges (CSS px, page at the top), so the radar can keep clear of it. */
+const heroCopy = { right: 0, bottom: 0 };
+const TICKS = 30; // the bearing ticks reach 28 px beyond the rim
+const GAP = 20;
+
+function heroLayout(w: number, h: number): Layout {
+  const base = Math.min(0.4 * h, 0.27 * w);
+  if (!heroCopy.right) return { cx: 0.71 * w, cy: 0.5 * h, r: base, cool: 0, dim: 1 };
+  // Beside the copy when there is room (landscape screens) ...
+  const side = Math.min(base, (w - heroCopy.right - GAP - 2 * TICKS - 16) / 2);
+  if (side >= base * 0.6) {
+    const cx = Math.min(w - side - TICKS - 12, Math.max(0.71 * w, heroCopy.right + GAP + TICKS + side));
+    return { cx, cy: 0.5 * h, r: side, cool: 0, dim: 1 };
+  }
+  // ... otherwise below it, rising from the bottom edge as on phones (portrait tablets).
+  const r = Math.min(0.46 * w, 0.42 * h);
+  return { cx: 0.5 * w, cy: Math.max(heroCopy.bottom + GAP + TICKS + r, h - 0.55 * r), r, cool: 0, dim: 0.85 };
+}
+
 function layoutFor(kind: string, w: number, h: number): Layout {
   if (w < 760) {
     return kind === 'hero' ? { cx: 0.5 * w, cy: 0.94 * h, r: 0.52 * w, cool: 0, dim: 0.8 }
       : kind === 'center' ? { cx: 0.5 * w, cy: 0.5 * h, r: 0.42 * w, cool: 1, dim: 0.45 }
       : { cx: 0.62 * w, cy: 0.3 * h, r: 0.5 * w, cool: 0, dim: 0.42 };
   }
-  if (kind === 'hero') return { cx: 0.71 * w, cy: 0.5 * h, r: Math.min(0.4 * h, 0.27 * w), cool: 0, dim: 1 };
+  if (kind === 'hero') return heroLayout(w, h);
   if (kind === 'center') return { cx: 0.8 * w, cy: 0.5 * h, r: Math.min(0.36 * h, 0.2 * w), cool: 1, dim: 0.75 };
   return { cx: 0.8 * w, cy: 0.5 * h, r: Math.min(0.36 * h, 0.2 * w), cool: 0, dim: 0.9 };
 }
@@ -173,7 +192,20 @@ export function startRadar() {
 
     // Bearings: piecewise between section anchors, so each chapter's centre sits on its angle.
     let anchors: { y: number; deg: number; kind: string; name: string }[] = [];
+    // Where the hero's text actually ends: text runs (not their boxes) and controls, page at the top.
+    const measureHeroCopy = () => {
+      const hero = document.querySelector<HTMLElement>('.hm-hero');
+      heroCopy.right = 0; heroCopy.bottom = 0;
+      if (!hero) return;
+      const add = (r: DOMRect) => { if (!r.width || !r.height) return; heroCopy.right = Math.max(heroCopy.right, r.right); heroCopy.bottom = Math.max(heroCopy.bottom, r.bottom + scrollY); };
+      hero.querySelectorAll<HTMLElement>('.dk-kicker, .hm-hero__title > span, .hm-hero__foot p, .hm-hero__actions > *, .hm-bearings a, .hm-hero__hint').forEach((el) => {
+        if (!el.offsetParent) return; // display: none
+        if (el.matches('p, .dk-kicker, .hm-hero__hint, .hm-bearings a')) { const range = document.createRange(); range.selectNodeContents(el); [...range.getClientRects()].forEach(add); }
+        else add(el.getBoundingClientRect());
+      });
+    };
     const measure = () => {
+      measureHeroCopy();
       anchors = sections.map((el) => ({
         y: Math.max(0, el.offsetTop + el.offsetHeight / 2 - innerHeight / 2),
         deg: +el.dataset.bearing!, kind: el.dataset.layout || 'right', name: el.dataset.name || '',
@@ -204,6 +236,7 @@ export function startRadar() {
     };
     resize();
     addEventListener('resize', resize);
+    document.fonts?.ready.then(measure); // the copy's width depends on the web font
     const foot = document.querySelector('.site-footer');
     if (foot) ScrollTrigger.create({ trigger: foot, start: 'top bottom', onToggle: (st) => { root.classList.toggle('hud-away', st.isActive); home.footer = st.isActive; } });
     ScrollTrigger.addEventListener('refresh', measure);
@@ -254,6 +287,7 @@ export function startRadar() {
     }
 
     let last = 0, frame = 0, frozen = 0;
+    let turn: number | null = null;
     const tagHost = document.querySelector<HTMLElement>('[data-tags]');
     const tip = document.querySelector<HTMLElement>('[data-tip]');
     const targets = tagHost ? createTargets(tagHost, mobile) : null;
@@ -285,8 +319,12 @@ export function startRadar() {
       const hk = Math.min(1, Math.max(0, (scrollState().y || scrollY) / (first * 0.6)));
       const he = hk * hk * (3 - 2 * hk);
       if (!home.paused) s.idle += 0.75 * r * (1 - he);
-      const diff = ((((t.deg - s.idle) % 360) + 540) % 360) - 180;
-      const eff = s.idle + diff * he;
+      // Hand the beam from the idle sweep to the scroll bearing, always turning forward (clockwise).
+      // The turn of the scroll bearing is picked only while still in the hero, then kept: re-picking
+      // the shortest way every frame flipped direction once the bearing ran 180° ahead of the idle
+      // beam, and the beam unwound a full turn backwards mid-page.
+      if (he === 0 || turn === null) turn = Math.ceil((s.idle - t.deg) / 360);
+      const eff = s.idle + (t.deg + turn * 360 - s.idle) * he;
       s.angle += (eff - s.angle) * k;
       s.L = lerpL(s.L, t.L, 1 - Math.pow(0.9, r));
       if (!home.paused) s.ghost = (s.ghost + 0.012 * r) % (Math.PI * 2);

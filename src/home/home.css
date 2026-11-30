@@ -69,7 +69,7 @@ html:not(.js) .hm-loader, .hm-loader[hidden] { display: none; }
 .hm-ch__title { font-size: clamp(2.3rem, 1rem + 4vw, 5.25rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; text-wrap: balance; }
 .hm-ch__lede { color: var(--soft); font-size: clamp(1rem, 0.95rem + 0.35vw, 1.2rem); line-height: 1.6; max-width: 40rem; }
 .hm-ch__grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr); gap: clamp(1.5rem, 3vw, 3rem); margin-top: 0.75rem; align-items: start; }
-.hm-sub { font-family: var(--mono); font-size: 0.72rem !important; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); margin-bottom: 0.5rem !important; }
+.hm-sub { font-family: var(--mono); font-size: 0.8125rem !important; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); margin-bottom: 0.5rem !important; }
 .hm-links { list-style: none; margin: 0 0 1.5rem; padding: 0; border-top: 1px solid var(--ln2); }
 .hm-links a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--ln2); font-weight: 700; font-size: 1rem; transition: color 0.3s; }
 /* The dial: arrows sit at 45° and turn to bearing on hover */
@@ -117,7 +117,7 @@ a:focus-visible .hm-dial { rotate: 0deg; }
 .hm-talk__form { padding: clamp(1.25rem, 2.5vw, 2.25rem); border: 1px solid var(--ln2); border-radius: 12px; background: rgb(8 15 27 / 0.88); display: grid; gap: 1rem; }
 .hm-talk__lede { color: var(--soft); font-size: var(--t-m); line-height: 1.45; }
 .hm-talk__form #inquiry { margin: 0; display: grid; gap: 0.6rem; }
-.hm-talk__form label { font-family: var(--mono); font-size: 0.72rem !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut) !important; margin: 0.4rem 0 0 !important; }
+.hm-talk__form label { font-family: var(--mono); font-size: 0.8125rem !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut) !important; margin: 0.4rem 0 0 !important; }
 .hm-talk__form select, .hm-talk__form textarea { background: #050c18; border: 1px solid var(--ln2); color: var(--ink); font-size: 1rem; padding: 0.85rem 0.9rem; border-radius: 8px; }
 .hm-talk__form select:focus-visible, .hm-talk__form textarea:focus-visible { border-color: var(--cool); outline: 2px solid rgb(140 192 255 / 0.4); outline-offset: 1px; }
 .hm-talk__form textarea { min-height: 7rem; }
@@ -147,6 +147,17 @@ a:focus-visible .hm-dial { rotate: 0deg; }
 @media (max-width: 1100px) {
   .hm-ch__grid { grid-template-columns: 1fr; }
   .hm-ch, .hm-hero { max-width: 68vw; }
+}
+/* Small laptops: a narrower paragraph leaves the radar room beside the copy (radar.ts keeps clear of it). */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: landscape) {
+  .hm-hero__foot { max-width: 30rem; }
+  .hm-bearings a { min-width: 6.25rem; }
+}
+/* Portrait tablets: copy at the top, the radar rises from the bottom edge below it, as on phones. */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .hm-hero { align-content: start; padding-top: clamp(2.5rem, 6vh, 4.5rem); max-width: min(86vw, 44rem); }
+  .hm-hero__title { font-size: clamp(4rem, 11vw, 7rem); }
+  .hm-bearings, .hm-hero__hint { display: none; }
 }
 @media (max-width: 760px) {
   .hm-hero { min-height: calc(100svh - var(--hdr)); align-content: start; padding-top: 2.5rem; max-width: none; }
@@ -194,7 +205,7 @@ html:not(.radar-on) .hm-tags, html:not(.radar-on) .hm-sound, html:not(.radar-on)
 .is-loaded.hud-away .hm-sound { opacity: 0; pointer-events: none; }
 .hm-sound:hover, .hm-sound:focus-visible { color: var(--ink); border-color: var(--cool); }
 .hm-sound[aria-pressed='true'] { color: #03070f; background: var(--cool); border-color: var(--cool); }
-.hm-hero__hint { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
+.hm-hero__hint { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mut); }
 @media (max-width: 760px) { .hm-tip { display: none; } .hm-hero__hint { display: none; } }
 
 /* ---------- The 360 core (Three.js), over the radar, under the tags and content ---------- */
