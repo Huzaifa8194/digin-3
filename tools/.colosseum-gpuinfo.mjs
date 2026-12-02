@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const logs = []; p.on('console', (m) => logs.push(m.type() + ': ' + m.text().slice(0, 300))); p.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+await p.goto('http://127.0.0.1:5215/colosseum/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(5000);
+const info = await p.evaluate(() => { const c = document.querySelector('[data-gl]'); const gl = c.getContext('webgl2'); const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'n/a'; });
+await p.screenshot({ path: process.argv[2] });
+console.log(info); console.log(logs.filter(l => !l.includes('[vite]')).slice(0, 20).join('\n'));
+await b.close();

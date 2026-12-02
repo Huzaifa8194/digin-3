@@ -112,6 +112,47 @@
         "--strictPort"
       ],
       "port": 5211
+    },
+    {
+      "name": "dist-static-5241",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5241",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "dist"
+      ],
+      "port": 5241
+    },
+    {
+      "name": "site-films-progress",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5260",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "site-films"
+      ],
+      "port": 5260
+    },
+    {
+      "name": "vite-dev-colosseum",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5215",
+        "--strictPort"
+      ],
+      "port": 5215
     }
   ]
 }

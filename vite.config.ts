@@ -58,10 +58,16 @@ export default defineConfig({
   server: {
     // `npm run dev` + `python manage.py runserver` in backend/: forms reach the real API.
     proxy: { '/api': 'http://127.0.0.1:8765' },
+    // Don't watch the big non-site folders (SDKs, renders, video projects): it makes every request crawl.
+    watch: {
+      ignored: ['**/AndroidSdk/**', '**/.media/**', '**/site-films/**', '**/figma-films/**', '**/*-promo/**', '**/digiinn360-*/**', '**/brag-output-*/**', '**/the-tug-path-traced-ad/**', '**/Digin-Promotional/**', '**/Team Members/**', '**/upwork-portfolio/**', '**/appsiege-runlog/**', '**/aeronexus-app-icon/**', '**/backend/**', '**/dist/**', '**/.hyperframes/**'],
+    },
   },
+  // Only scan the site's own pages for dependencies, not every .html in the big side folders.
+  optimizeDeps: { entries: ['index.html', '*/index.html', 'design3/specs/index.html', '!AndroidSdk/**', '!site-films/**', '!figma-films/**'] },
   build: {
     rollupOptions: {
-      input: ['index.html', 'services/index.html', 'products/index.html', 'about/index.html', 'contact/index.html', 'partners/index.html', 'sysbastion/index.html', 'design1/index.html', 'design2/index.html', 'design3/index.html', 'design3/specs/index.html', 'design4/index.html', 'design5/index.html', 'darkintel360/index.html', 'aegis-shield/index.html', 'shadowad/index.html', 'appsiege/index.html', 'aeronexus/index.html'],
+      input: ['index.html', 'services/index.html', 'products/index.html', 'about/index.html', 'contact/index.html', 'partners/index.html', 'sysbastion/index.html', 'design1/index.html', 'design2/index.html', 'design3/index.html', 'design3/specs/index.html', 'design4/index.html', 'design5/index.html', 'darkintel360/index.html', 'aegis-shield/index.html', 'shadowad/index.html', 'appsiege/index.html', 'aeronexus/index.html', 'colosseum/index.html'],
     },
   },
 });

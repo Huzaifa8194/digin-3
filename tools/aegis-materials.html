@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Dev-only: renders the /aegis-shield material studies from src/aegis-shield/materials.ts.
+     Run the dev server, then: node tools/render-aegis-materials.mjs -->
+<html lang="en">
+<head><meta charset="utf-8"><title>AEGIS material renderer</title></head>
+<body style="margin:0;background:#111">
+<canvas id="c"></canvas>
+<script type="module">
+  import { createMaterialRenderer } from '/src/aegis-shield/materials.ts';
+  const canvas = document.getElementById('c');
+  const r = createMaterialRenderer(canvas, { preserve: true, dpr: 1 });
+  window.renderMaterial = (spec) => {
+    r.resize(spec.w, spec.h);
+    r.draw(spec, spec.time ?? 3.0);
+    return canvas.toDataURL('image/webp', spec.q ?? 0.8);
+  };
+  window.ready = true;
+</script>
+</body>
+</html>

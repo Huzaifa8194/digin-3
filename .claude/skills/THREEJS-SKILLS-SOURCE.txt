@@ -1,0 +1,2 @@
+threejs-* skills: CloudAI-X/threejs-skills (MIT), commit 0e181866f095b5f06d005133876e926515390d95.
+They target three.js r186; this project runs r180, so check any API the skills call new.

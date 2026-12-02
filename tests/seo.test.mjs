@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 const DIST = 'dist';
 const ORIGIN = (process.env.SITE_ORIGIN || 'https://www.digiinn360.com').replace(/\/$/, '');
-const PAGES = ['/', '/services/', '/products/', '/about/', '/partners/', '/contact/', '/shadowad/', '/sysbastion/', '/aegis-shield/', '/appsiege/', '/darkintel360/', '/aeronexus/'];
+const PAGES = ['/', '/services/', '/products/', '/about/', '/partners/', '/contact/', '/shadowad/', '/sysbastion/', '/aegis-shield/', '/appsiege/', '/darkintel360/', '/aeronexus/', '/colosseum/'];
 const NOINDEX = ['/design1/', '/design2/', '/design3/', '/design3/specs/', '/design4/', '/design5/', '/404.html'];
 
 const read = (route) => readFileSync(join(DIST, route.endsWith('/') ? route + 'index.html' : route), 'utf8');

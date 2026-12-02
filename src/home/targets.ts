@@ -12,11 +12,13 @@ const LIST: [number, number, string, string][] = [
   [24, 0.62, 'Kerberoastable account', 'Path closed'],
   [61, 0.34, 'API without authentication', 'Retested'],
   [98, 0.78, 'SMB1 enabled', 'Hardened'],
+  [118, 0.26, 'Company phone left on a bus', 'Locked remotely'],
   [137, 0.5, '.hta runs on double click', 'Opens as text'],
   [171, 0.84, 'certutil reaching the internet', 'Blocked twice'],
   [205, 0.3, 'Unknown autorun entry', 'Contained'],
   [236, 0.7, 'Leaked credentials on a forum', 'Rotated'],
   [268, 0.46, 'Exported Android activity', 'Fixed and verified'],
+  [285, 0.64, 'Incident plan never rehearsed', 'Drilled on the range'],
   [301, 0.82, 'Macros enabled in Office', 'Policy applied'],
   [333, 0.55, 'Unmonitored server', 'Monitored 24/7'],
 ];
@@ -56,7 +58,7 @@ export function createTargets(host: HTMLElement, compact: () => boolean) {
     host.appendChild(el);
     return { deg, r, risk, fix, state: 'idle', vis: 0, fixed: 0, el, text: el.querySelector('.hm-tag__text')!, until: 0, x: 0, y: 0, flip: false, born: 0 };
   });
-  const T = new Float32Array(40);
+  const T = new Float32Array(LIST.length * 4); // matches uT[12] in radar.ts
   const P = new Float32Array(9).fill(-100);
   let pingIdx = 0;
   const pings: { x: number; y: number; t: number }[] = [];

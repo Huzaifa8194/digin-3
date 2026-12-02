@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Website Security, Explained</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root {
+    --ink: #0d1b33;
+    --soft: #4a5872;
+    --faint: #8592a8;
+    --line: #dde3ee;
+    --paper: #ffffff;
+    --tint: #f4f6fb;
+    --red: #dc2626;
+    --red-soft: #fdecec;
+    --green: #15803d;
+    --green-soft: #e8f6ed;
+    --blue: #1d4ed8;
+    --blue-soft: #e9effd;
+    --amber: #b45309;
+    --amber-soft: #fdf3e3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font: 10.3pt/1.5 "Segoe UI", "Helvetica Neue", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  p { margin: 0 0 2.6mm; }
+  strong { font-weight: 650; }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    height: 263mm; display: flex; flex-direction: column; justify-content: space-between;
+    background: radial-gradient(120% 80% at 100% 0%, #3b0d12 0%, #0d1b33 55%, #08111f 100%);
+    color: #fff; border-radius: 4mm; padding: 18mm 16mm; break-after: page; position: relative; overflow: hidden;
+  }
+  .cover .rings { position: absolute; right: -40mm; top: 30mm; width: 170mm; height: 170mm; opacity: .9; }
+  .cover .brand { font-size: 10pt; letter-spacing: .18em; text-transform: uppercase; color: #ffb4b4; font-weight: 600; }
+  .cover h1 { font-size: 38pt; font-weight: 750; letter-spacing: -.01em; max-width: 125mm; margin-top: 8mm; }
+  .cover h1 span { color: #ff6b6b; }
+  .cover .lede { font-size: 13pt; line-height: 1.5; color: #d5dcea; max-width: 120mm; margin-top: 7mm; }
+  .cover .meta > div { flex: 1; }
+  .cover .meta { display: flex; gap: 10mm; font-size: 9.5pt; color: #aab6cc; border-top: .3mm solid rgba(255,255,255,.18); padding-top: 5mm; position: relative; }
+  .cover .meta b { display: block; color: #fff; font-weight: 600; font-size: 10.5pt; }
+
+  /* ---------- Sections ---------- */
+  section { margin-bottom: 7mm; }
+  .page { break-before: page; }
+  .eyebrow { font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--red); font-weight: 700; margin-bottom: 1.5mm; }
+  h2 { font-size: 20pt; font-weight: 720; margin-bottom: 3mm; letter-spacing: -.005em; }
+  h3 { font-size: 12pt; font-weight: 680; margin-bottom: 1.5mm; }
+  .intro { font-size: 10.8pt; color: var(--soft); max-width: 170mm; margin-bottom: 4mm; }
+
+  /* Layer header */
+  .layer-head { display: flex; align-items: center; gap: 5mm; margin-bottom: 3mm; }
+  .badge { flex: none; width: 15mm; height: 15mm; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 16pt; font-weight: 750; }
+  .layer-head h2 { margin: 0; }
+  .layer-head p { margin: 1mm 0 0; color: var(--soft); }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .card { border: .3mm solid var(--line); border-radius: 2.5mm; padding: 3mm 3.6mm 2.4mm; background: #fff; break-inside: avoid; }
+  .card h3 { display: flex; gap: 2mm; align-items: baseline; }
+  .card p { font-size: 9.5pt; line-height: 1.45; margin-bottom: 1.2mm; }
+  .card .why { color: var(--soft); }
+  .card .why b { color: var(--ink); font-weight: 650; }
+  .tech { display: inline-block; font-size: 7.8pt; color: var(--faint); border-top: .2mm dashed var(--line); padding-top: 1mm; margin-top: .4mm; width: 100%; }
+  .wide { grid-column: 1 / -1; }
+
+  /* Callouts */
+  .callout { border-radius: 2.5mm; padding: 3.5mm 4.5mm; margin: 3mm 0; break-inside: avoid; }
+  .callout.blue { background: var(--blue-soft); border-left: 1.4mm solid var(--blue); }
+  .callout.green { background: var(--green-soft); border-left: 1.4mm solid var(--green); }
+  .callout.amber { background: var(--amber-soft); border-left: 1.4mm solid var(--amber); }
+  .callout p:last-child { margin: 0; }
+  .callout h3 { margin-bottom: 1.5mm; }
+
+  /* Building diagram */
+  .building { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; margin: 2mm 0 5mm; }
+  .tile { border-radius: 2.5mm; padding: 4mm; background: var(--tint); border: .3mm solid var(--line); break-inside: avoid; }
+  .tile .n { font-size: 8pt; font-weight: 700; color: var(--red); letter-spacing: .12em; }
+  .tile h3 { font-size: 11pt; margin: 1mm 0 1mm; }
+  .tile p { font-size: 9.4pt; color: var(--soft); margin: 0; }
+  .tile .like { display: block; margin-top: 2mm; font-size: 8.8pt; color: var(--ink); font-style: italic; }
+
+  /* Journey (form steps) */
+  .journey { counter-reset: step; margin: 2mm 0 3mm; padding: 0; list-style: none; columns: 2; column-gap: 7mm; }
+  .journey li { position: relative; padding: 0 0 3mm 10mm; break-inside: avoid; }
+  .journey li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: .2mm; width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 700; display: grid; place-items: center; }
+  .journey li::after { display: none; }
+  .journey li:last-child::after { display: none; }
+  .journey b { display: block; }
+  .journey span { color: var(--soft); font-size: 9.4pt; line-height: 1.4; display: block; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 9.7pt; margin: 2mm 0 4mm; }
+  th { text-align: left; background: var(--ink); color: #fff; font-weight: 600; padding: 2.4mm 3mm; }
+  th:first-child { border-radius: 2mm 0 0 0; } th:last-child { border-radius: 0 2mm 0 0; }
+  td { padding: 2.4mm 3mm; border-bottom: .3mm solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: var(--tint); }
+  td:first-child { font-weight: 620; width: 30%; }
+  .ok { color: var(--green); font-weight: 700; }
+
+  /* Glossary */
+  dl { display: grid; grid-template-columns: 38mm 1fr; gap: 2.2mm 5mm; margin: 2mm 0; font-size: 9.9pt; }
+  dt { font-weight: 680; }
+  dd { margin: 0; color: var(--soft); }
+
+  .checks { list-style: none; padding: 0; margin: 2mm 0; columns: 2; column-gap: 8mm; font-size: 9.9pt; }
+  .checks li { padding-left: 6mm; position: relative; margin-bottom: 1.6mm; break-inside: avoid; }
+  .checks li::before { content: ""; position: absolute; left: 0; top: 1.3mm; width: 3mm; height: 3mm; border: .4mm solid var(--soft); border-radius: .6mm; }
+
+  .numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0 5mm; }
+  .num { background: var(--ink); color: #fff; border-radius: 2.5mm; padding: 4mm; break-inside: avoid; }
+  .num b { display: block; font-size: 20pt; font-weight: 750; color: #ff7b7b; line-height: 1.1; }
+  .num span { font-size: 8.8pt; color: #c9d2e3; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <svg class="rings" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff5a5a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width=".6"/>
+    <circle cx="100" cy="100" r="80" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width=".6"/>
+    <circle cx="100" cy="100" r="64" fill="none" stroke="#ffffff" stroke-opacity=".11" stroke-width=".6"/>
+    <circle cx="100" cy="100" r="48" fill="none" stroke="#ff8a8a" stroke-opacity=".22" stroke-width=".6"/>
+    <circle cx="100" cy="100" r="32" fill="none" stroke="#ff8a8a" stroke-opacity=".35" stroke-width=".6"/>
+    <circle cx="100" cy="100" r="40" fill="url(#g)"/>
+    <path d="M100 82 l14 5 v10 c0 9 -6 15 -14 19 c-8 -4 -14 -10 -14 -19 v-10 z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M94 99 l4.5 4.5 l8 -9" fill="none" stroke="#ff8a8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div style="position:relative">
+    <div class="brand">Digiinn360 &nbsp;·&nbsp; Website</div>
+    <h1>How the website <span>protects itself</span></h1>
+    <p class="lede">A plain-English guide to every security measure built into the Digiinn360 website: what each one does, and why it is there. No technical background needed.</p>
+  </div>
+  <div class="meta">
+    <div><b>Covers</b>Website forms, admin panel, visitor safety, stored data</div>
+    <div><b>Last updated</b>1 December 2026</div>
+    <div><b>Includes</b>Fixes from the November 2026 security test</div>
+  </div>
+</div>
+
+<!-- ============================== THE BIG IDEA ============================== -->
+<section>
+  <div class="eyebrow">Start here</div>
+  <h2>The big idea: many locks, not one</h2>
+  <p class="intro">No website can promise it will never be attacked. What works is <strong>layers</strong>: if one protection fails, the next one still stops the attacker, and anything strange gets noticed. Think of the website as an office building.</p>
+
+  <div class="building">
+    <div class="tile"><div class="n">LAYER 1</div><h3>The contact forms</h3><p>Stops robots from flooding you with spam and fake enquiries.</p><span class="like">Like a receptionist who checks visitors are real people.</span></div>
+    <div class="tile"><div class="n">LAYER 2</div><h3>The admin login</h3><p>Makes it extremely hard for anyone else to sign in to the admin panel.</p><span class="like">Like a hidden back door with a key and a fingerprint scanner.</span></div>
+    <div class="tile"><div class="n">LAYER 3</div><h3>Inside the admin</h3><p>Each staff member can only do what their role allows.</p><span class="like">Like key cards that open only some rooms.</span></div>
+    <div class="tile"><div class="n">LAYER 4</div><h3>Visitors' safety</h3><p>Keeps people browsing the site safe from tricks and eavesdropping.</p><span class="like">Like sealed envelopes instead of postcards.</span></div>
+    <div class="tile"><div class="n">LAYER 5</div><h3>The stored data</h3><p>Keeps enquiries and passwords from being stolen or tampered with.</p><span class="like">Like a safe that only accepts the right shapes.</span></div>
+    <div class="tile"><div class="n">LAYER 6</div><h3>Cameras and alarms</h3><p>Records what happens and emails you when something looks wrong.</p><span class="like">Like CCTV and a burglar alarm.</span></div>
+  </div>
+
+  <div class="numbers">
+    <div class="num"><b>0</b><span>Google or third-party trackers in the CAPTCHA</span></div>
+    <div class="num"><b>5</b><span>wrong passwords before an admin login is locked</span></div>
+    <div class="num"><b>2</b><span>steps to sign in: password + phone code</span></div>
+    <div class="num"><b>0</b><span>known weak spots in the software at release</span></div>
+  </div>
+
+  <div class="callout blue">
+    <h3>How to read this guide</h3>
+    <p>Each protection has a short <strong>“what it does”</strong> and <strong>“why it matters”</strong>. The small grey line under each one is the technical name. You never need it yourself, but it helps if an IT person or a client asks “do you have X?”.</p>
+  </div>
+</section>
+
+<!-- ============================== LAYER 1 ============================== -->
+<section class="page">
+  <div class="layer-head"><div class="badge">1</div><div><h2>The contact forms</h2><p>Keeping robots and spam out of your inbox.</p></div></div>
+
+  <p class="intro">Forms are the one part of the website any stranger on the internet can send things to, so they get the most protection. Here is what happens every time someone presses <em>Send</em>:</p>
+
+  <ol class="journey">
+    <li><b>Is the form switched on?</b><span>You can pause every form from the admin panel with one tick box. Visitors are then asked to email instead.</span></li>
+    <li><b>Has this network sent too many already?</b><span>One internet connection can send at most 5 messages in 10 minutes and 20 in a day. More than that is almost always a robot.</span></li>
+    <li><b>Is the message a sensible size?</b><span>Huge or broken messages are refused straight away.</span></li>
+    <li><b>Did a robot fill in the hidden trap?</b><span>The form has a hidden box people can't see. Robots fill in every box, so if it's filled in, the message is quietly thrown away, while the robot is told “sent” so it learns nothing.</span></li>
+    <li><b>Was it filled in too fast?</b><span>A real person needs at least a few seconds. A form completed in under 3 seconds is a robot.</span></li>
+    <li><b>Did the CAPTCHA pass?</b><span>The visitor's browser must have solved a small puzzle (explained below). Each solved puzzle works once only.</span></li>
+    <li><b>Are the details valid?</b><span>Email looks like an email, phone number is only digits and symbols, text has length limits, and invisible “trick” characters are removed.</span></li>
+    <li><b>Does it look like link spam?</b><span>A message stuffed with web links is saved but marked as <em>Spam</em>, and you don't get an email about it.</span></li>
+  </ol>
+
+  <div class="callout green">
+    <h3>The CAPTCHA, in plain words</h3>
+    <p>Most websites use Google's “I'm not a robot” box or make people click on traffic lights. Ours doesn't. Instead, while the visitor is typing, their browser quietly solves a small maths puzzle in the background. It takes a fraction of a second for one real person, so they never notice. But a spammer sending thousands of messages has to solve thousands of puzzles, which costs them real computer time and makes spam not worth it.</p>
+    <p><strong>Why this is better:</strong> no Google, no tracking cookies, no annoying pictures to click, and it works for people with disabilities. Each puzzle expires after 30 minutes and can only be used once, so a robot can't solve one and reuse it. If a spam wave ever gets through, one setting makes the puzzle harder.</p>
+    <p class="tech" style="border-color:#bfe3cc">Technical name: self-hosted proof-of-work CAPTCHA (ALTCHA, SHA-256), signed and single-use</p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Real people are never locked out</h3><p>If the automatic check can't finish (very old phone, blocked script), the form opens an email to you with their message already written.</p><p class="why"><b>Why it matters:</b> you never lose a genuine customer because of security.</p><span class="tech">mailto fallback on CAPTCHA failure</span></div>
+    <div class="card"><h3>Only our website can send to the form</h3><p>Every message carries a one-time pass that only our own pages hand out, and the address it comes from is checked.</p><p class="why"><b>Why it matters:</b> another website can't secretly submit forms in a visitor's name.</p><span class="tech">CSRF token + Origin check, signed form token</span></div>
+  </div>
+</section>
+
+<!-- ============================== LAYER 2 ============================== -->
+<section class="page">
+  <div class="layer-head"><div class="badge">2</div><div><h2>The admin login</h2><p>The most valuable door, so it has the most locks.</p></div></div>
+
+  <p class="intro">The admin panel is where enquiries are read and settings are changed. If a criminal got in, they could read customers' details. So getting in takes several separate things, all at once.</p>
+
+  <div class="grid">
+    <div class="card"><h3>A hidden address</h3><p>The admin panel isn't at the usual <em>/admin</em> address that robots try first, and nothing on the website links to it.</p><p class="why"><b>Why it matters:</b> most automated attacks never even find the door.</p><span class="tech">Custom ADMIN_PATH, not linked, not indexed by search engines</span></div>
+    <div class="card"><h3>The same CAPTCHA puzzle</h3><p>Before the password is even checked, the browser must solve a puzzle, just like on the forms.</p><p class="why"><b>Why it matters:</b> password-guessing robots become very slow and expensive.</p><span class="tech">Proof-of-work check on the login form</span></div>
+    <div class="card"><h3>Strong passwords only</h3><p>Passwords must be at least 12 characters, can't be a common password like “password123”, can't be only numbers, and can't look like the username.</p><p class="why"><b>Why it matters:</b> easy-to-guess passwords are the #1 way accounts get broken into.</p><span class="tech">Django password validators, min length 12</span></div>
+    <div class="card"><h3>A code from your phone</h3><p>After the password, you type a 6-digit code from an authenticator app on your phone. The code changes every 30 seconds.</p><p class="why"><b>Why it matters:</b> even if someone steals the password, they still can't get in without your phone.</p><span class="tech">Two-factor authentication (TOTP), required for all staff</span></div>
+    <div class="card"><h3>10 backup codes</h3><p>Each person gets 10 one-time backup codes in case their phone is lost. Each code works once.</p><p class="why"><b>Why it matters:</b> you stay safe without getting locked out of your own website.</p><span class="tech">Single-use recovery codes</span></div>
+    <div class="card"><h3>Lockout after 5 wrong tries</h3><p>5 wrong passwords in a row blocks that username from that location for 30 minutes.</p><p class="why"><b>Why it matters:</b> guessing passwords one after another becomes impossible.</p><span class="tech">django-axes, username + IP lockout</span></div>
+    <div class="card"><h3>An email when someone is locked out</h3><p>The superusers get an email saying which username was attacked and from where.</p><p class="why"><b>Why it matters:</b> you hear about attacks as they happen, not weeks later.</p><span class="tech">Lockout alert email, de-duplicated</span></div>
+    <div class="card"><h3>Sign-in doesn't last forever</h3><p>An admin sign-in ends after 8 hours, or when the browser is closed.</p><p class="why"><b>Why it matters:</b> a forgotten open laptop doesn't stay signed in for days.</p><span class="tech">Session expiry 8 h + on browser close</span></div>
+    <div class="card wide"><h3>Optional: office-only access</h3><p>With one setting, the admin panel can be opened only from your office's internet connection. Everyone else sees “page not found”, as if the admin didn't exist.</p><p class="why"><b>Why it matters:</b> attackers elsewhere in the world can't even reach the login page. It's switched off by default because it stops you signing in from home.</p><span class="tech">ADMIN_ALLOWED_IPS allow-list (returns 404)</span></div>
+  </div>
+</section>
+
+<!-- ============================== LAYER 3 ============================== -->
+<section class="page">
+  <div class="layer-head"><div class="badge">3</div><div><h2>Inside the admin</h2><p>Everyone can do their job, and nothing more.</p></div></div>
+
+  <p class="intro">Not everyone who can sign in should be able to do everything. There are two kinds of people: <strong>staff</strong> (can do what they've been allowed) and <strong>superusers</strong> (the owners, who can do everything). These rules stop a staff account, or someone who has stolen one, from giving itself more power.</p>
+
+  <div class="grid">
+    <div class="card"><h3>Staff can't promote themselves</h3><p>Only a superuser can make someone a superuser, or change what someone is allowed to do.</p><p class="why"><b>Why it matters:</b> a stolen staff account stays a small problem instead of a big one.</p><span class="tech">Privilege fields read-only for non-superusers</span></div>
+    <div class="card"><h3>Superusers are protected</h3><p>Only a superuser can edit, delete or reset the password of another superuser.</p><p class="why"><b>Why it matters:</b> staff can't take over the owner's account.</p><span class="tech">has_change / has_delete permission checks</span></div>
+    <div class="card"><h3>Roles (groups) are owner-only</h3><p>Only superusers can create or change roles like “Sales team”.</p><p class="why"><b>Why it matters:</b> found in the November test: staff could add powers to their own role. Now fixed.</p><span class="tech">GroupAdmin restricted to superusers</span></div>
+    <div class="card"><h3>“View only” really means view only</h3><p>Staff who can only <em>view</em> enquiries can't mark them as spam or contacted.</p><p class="why"><b>Why it matters:</b> found in the November test and fixed. These actions are now also written to the security log.</p><span class="tech">Bulk actions require change permission</span></div>
+    <div class="card"><h3>History can't be erased</h3><p>The record of who changed what, and the list of failed logins, can be read but never edited or deleted from the admin.</p><p class="why"><b>Why it matters:</b> someone who breaks in can't cover their tracks.</p><span class="tech">Read-only LogEntry / axes logs</span></div>
+    <div class="card"><h3>Resetting a phone code is owner-only</h3><p>Only a superuser can reset someone's two-step login, and doing it sends an alert email.</p><p class="why"><b>Why it matters:</b> nobody can quietly remove the phone lock from an account.</p><span class="tech">reset_2fa superuser-only + alert</span></div>
+  </div>
+
+  <div class="callout amber">
+    <h3>Good habit</h3>
+    <p>Give every person their <strong>own</strong> account (never share one), keep only one or two superusers, and remove people as soon as they leave.</p>
+  </div>
+</section>
+
+<!-- ============================== LAYER 4 ============================== -->
+<section class="page">
+  <div class="layer-head"><div class="badge">4</div><div><h2>Visitors' safety</h2><p>Protecting the people who browse the website.</p></div></div>
+
+  <p class="intro">Even a simple company website can be used against its visitors, for example by eavesdropping on them or showing them a fake version of a page. These protections stop that. They work silently on every page.</p>
+
+  <div class="grid">
+    <div class="card"><h3>Always the padlock (HTTPS)</h3><p>Everything between the visitor and the website is scrambled. Anyone who types <em>http://</em> is moved to the secure <em>https://</em> version.</p><p class="why"><b>Why it matters:</b> nobody on the same Wi-Fi (a café, an airport) can read what's typed into forms.</p><span class="tech">SECURE_SSL_REDIRECT</span></div>
+    <div class="card"><h3>Browsers remember “secure only”</h3><p>After the first visit, the browser refuses to ever open the insecure version for a year.</p><p class="why"><b>Why it matters:</b> blocks tricks that try to downgrade a visitor to the unprotected version.</p><span class="tech">HSTS, 1 year</span></div>
+    <div class="card"><h3>Only our own code runs</h3><p>The website tells browsers exactly which scripts are allowed. Anything else, such as code an attacker tries to sneak in, is blocked by the browser.</p><p class="why"><b>Why it matters:</b> this is one of the strongest defences against hacked or injected content.</p><span class="tech">Strict Content-Security-Policy with hashed inline scripts</span></div>
+    <div class="card"><h3>Can't be hidden inside another site</h3><p>Other websites aren't allowed to show our pages inside theirs.</p><p class="why"><b>Why it matters:</b> stops “invisible button” tricks where a visitor thinks they're clicking one thing but are really clicking ours.</p><span class="tech">X-Frame-Options: DENY (anti-clickjacking)</span></div>
+    <div class="card"><h3>Camera, mic and location are off</h3><p>The website tells browsers it will never use the camera, microphone, location or payment features.</p><p class="why"><b>Why it matters:</b> even if something went wrong, those can't be switched on.</p><span class="tech">Permissions-Policy</span></div>
+    <div class="card"><h3>Sign-in cookies are sealed</h3><p>The small files that keep you signed in can only travel over the secure connection, can't be read by scripts on the page, and only work for our exact website.</p><p class="why"><b>Why it matters:</b> makes stealing someone's signed-in session very hard.</p><span class="tech">Secure, HttpOnly, SameSite, __Host- prefix cookies</span></div>
+    <div class="card"><h3>Only our real domain answers</h3><p>The website only responds when it's visited using its own real address. Requests pretending to be for another address are refused.</p><p class="why"><b>Why it matters:</b> stops a class of attacks that fake the website's address to poison links or password-reset emails.</p><span class="tech">Host header checked on every request</span></div>
+    <div class="card"><h3>Private pages aren't saved or indexed</h3><p>Admin pages and form replies tell browsers not to keep a copy, and tell Google not to list them.</p><p class="why"><b>Why it matters:</b> a shared computer won't show the last person's admin pages.</p><span class="tech">Cache-Control: no-store, X-Robots-Tag: noindex</span></div>
+  </div>
+</section>
+
+<!-- ============================== LAYER 5 ============================== -->
+<section class="page">
+  <div class="layer-head"><div class="badge">5</div><div><h2>The stored data</h2><p>Keeping enquiries, passwords and settings safe.</p></div></div>
+
+  <p class="intro">The website stores enquiries (names, emails, phone numbers) and the staff accounts. These measures make sure that data can't be stolen, changed or used to attack you.</p>
+
+  <div class="grid">
+    <div class="card"><h3>Typing can't become a command</h3><p>Whatever a visitor types is always treated as plain text, never as an instruction to the database.</p><p class="why"><b>Why it matters:</b> blocks “SQL injection”, one of the most common ways websites leak their whole database.</p><span class="tech">Django ORM only, no raw SQL</span></div>
+    <div class="card"><h3>Typing can't become code</h3><p>When enquiries are shown in the admin, any code someone typed is shown as harmless text.</p><p class="why"><b>Why it matters:</b> a visitor can't plant code that runs when <em>you</em> open their enquiry.</p><span class="tech">Auto-escaped output (anti-XSS)</span></div>
+    <div class="card"><h3>Hidden characters removed</h3><p>Invisible and control characters are stripped from everything typed into the forms.</p><p class="why"><b>Why it matters:</b> these can be used to disguise text or mess up emails and logs.</p><span class="tech">Unicode control / format / bidi characters stripped</span></div>
+    <div class="card"><h3>Safe Excel exports</h3><p>When you export enquiries to a spreadsheet, anything that looks like an Excel formula is neutralised first.</p><p class="why"><b>Why it matters:</b> a spammer can't plant a formula that runs when you open the file on your computer.</p><span class="tech">CSV formula-injection protection</span></div>
+    <div class="card"><h3>Safe notification emails</h3><p>Emails the website sends you about new enquiries or lockouts keep the visitor's text on one line, shortened and in quotes.</p><p class="why"><b>Why it matters:</b> found in the November test: a fake username could carry a fake instruction into the alert email. Now fixed.</p><span class="tech">Email header injection blocked; quoted usernames in alerts</span></div>
+    <div class="card"><h3>No file uploads at all</h3><p>Nobody can upload a file to the website, anywhere.</p><p class="why"><b>Why it matters:</b> uploaded files are a classic way to sneak harmful software onto a server. No uploads means no risk.</p><span class="tech">Uploads disabled, 1 MB request limit</span></div>
+    <div class="card"><h3>Passwords are never stored</h3><p>The website keeps only a scrambled fingerprint of each password, which can't be turned back into the password.</p><p class="why"><b>Why it matters:</b> even if the database were stolen, the passwords wouldn't be.</p><span class="tech">Salted, slow password hashing (Django default)</span></div>
+    <div class="card"><h3>Secrets kept out of the code</h3><p>Passwords for the database and email live in one private settings file that only the hosting account can read.</p><p class="why"><b>Why it matters:</b> the old website had passwords written inside its files. This one doesn't.</p><span class="tech">.env secrets, file permissions 600</span></div>
+  </div>
+</section>
+
+<!-- ============================== LAYER 6 + FOUNDATIONS ============================== -->
+<section class="page">
+  <div class="layer-head"><div class="badge">6</div><div><h2>Cameras and alarms</h2><p>Knowing what happened, and hearing about it quickly.</p></div></div>
+
+  <div class="grid">
+    <div class="card"><h3>A security diary</h3><p>Failed logins, lockouts, blocked robots, rejected CAPTCHAs and admin actions are all written to a security log file.</p><p class="why"><b>Why it matters:</b> if something ever goes wrong, you can see exactly what happened and when.</p><span class="tech">logs/security.log (rotating)</span></div>
+    <div class="card"><h3>Sign-in history in the admin</h3><p>Admin &gt; <em>Security</em> shows every sign-in and every failed attempt, with time and location.</p><p class="why"><b>Why it matters:</b> a quick monthly look tells you if someone is trying to get in.</p><span class="tech">Access logs, failed-login log</span></div>
+    <div class="card"><h3>Alert emails</h3><p>The owners get an email when an account is locked out, or when someone's phone code is reset.</p><p class="why"><b>Why it matters:</b> the alarm rings without you having to look.</p><span class="tech">Security alerts to superusers</span></div>
+    <div class="card"><h3>Health check</h3><p>A special address reports simply “up” or “down”, so a free monitoring service can warn you if the site stops working.</p><p class="why"><b>Why it matters:</b> you hear first, not from a customer.</p><span class="tech">/api/health/</span></div>
+  </div>
+
+  <h2 style="margin-top:8mm">The foundations</h2>
+  <p class="intro">A few things that keep the whole building sound.</p>
+  <div class="grid">
+    <div class="card"><h3>Error pages give nothing away</h3><p>If something breaks, visitors see a simple message, never the internal details.</p><p class="why"><b>Why it matters:</b> internal details are a map for attackers.</p><span class="tech">DEBUG off, plain error pages</span></div>
+    <div class="card"><h3>Trusted building blocks</h3><p>Every piece of outside software the website uses is locked to an exact, checked version, and was scanned for known weaknesses before release.</p><p class="why"><b>Why it matters:</b> nobody can swap in a tampered version, and no known holes shipped.</p><span class="tech">Pinned + hashed requirements, pip-audit, npm audit</span></div>
+    <div class="card"><h3>Same protection everywhere</h3><p>Whether the site runs on cPanel or Vercel, every protection above works the same way.</p><p class="why"><b>Why it matters:</b> moving hosts never quietly switches security off.</p><span class="tech">Shared limits via database on Vercel; encrypted DB connection</span></div>
+    <div class="card"><h3>A way for researchers to warn you</h3><p>The website publishes a small file telling security researchers where to report problems they find.</p><p class="why"><b>Why it matters:</b> good people who spot an issue can tell you instead of ignoring it. It needs renewing before 24 November 2027.</p><span class="tech">/.well-known/security.txt</span></div>
+  </div>
+</section>
+
+<!-- ============================== PENTEST ============================== -->
+<section class="page">
+  <div class="eyebrow">November 2026</div>
+  <h2>What the security test found, and what was fixed</h2>
+  <p class="intro">A security test (a “pentest”) is when someone deliberately tries to break in, so problems are found by us first instead of by criminals. The November test found these issues. <strong>All are fixed</strong>, and each now has an automatic test so it can't come back.</p>
+
+  <table>
+    <thead><tr><th>What was found</th><th>In plain words</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Staff could give their own role more power</td><td>A staff member allowed to edit roles could add extra permissions to the role they were in. Now only superusers can touch roles.</td><td class="ok">Fixed</td></tr>
+      <tr><td>“View only” staff could change enquiries</td><td>Someone who should only read enquiries could still mark them as spam or contacted. Now they need edit permission, and the action is logged.</td><td class="ok">Fixed</td></tr>
+      <tr><td>Website settings permission gap</td><td>Creating the website settings didn't double-check the person's permission. It does now.</td><td class="ok">Fixed</td></tr>
+      <tr><td>Fake messages inside alert emails</td><td>An attacker could type a username containing a fake instruction (like “call this number”) that then appeared in the lockout email. The username is now shown on one line, shortened, quoted, and marked if no such account exists.</td><td class="ok">Fixed</td></tr>
+      <tr><td>Pages were shareable with any website</td><td>A setting told browsers any other website could read our pages' content. It's removed.</td><td class="ok">Fixed</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:8mm">What the website can't do on its own</h2>
+  <p class="intro">The website protects itself, but it can't protect the <strong>hosting account</strong> or <strong>email</strong> around it. Those need a person. The full step-by-step checklist is in <em>backend/SECURITY.pdf</em>; the short version:</p>
+  <ul class="checks">
+    <li>Turn on two-step login for <strong>cPanel</strong> too</li>
+    <li>Change the old website's passwords and delete its old files</li>
+    <li>Delete old database backups (<em>.sql</em> files) holding applicants' details</li>
+    <li>Fix email settings (SPF, DKIM, DMARC) so nobody can fake your email</li>
+    <li>Put <strong>Cloudflare</strong> (free) in front of the site</li>
+    <li>Ask the host about their firewall and off-server backups</li>
+    <li>Once a month: check failed logins and remove old users</li>
+    <li>Download a backup every month and keep it off the server</li>
+  </ul>
+</section>
+
+<!-- ============================== GLOSSARY ============================== -->
+<section class="page">
+  <div class="eyebrow">Words you'll hear</div>
+  <h2>Mini dictionary</h2>
+  <p class="intro">If a client or IT person uses one of these words, here's what they mean.</p>
+  <dl>
+    <dt>Bot / robot</dt><dd>A program that visits websites automatically, often to send spam or guess passwords.</dd>
+    <dt>CAPTCHA</dt><dd>A check that tells real people and robots apart. Ours is invisible: the browser solves a small puzzle by itself.</dd>
+    <dt>Proof of work</dt><dd>The kind of CAPTCHA we use. Cheap for one person, very expensive for someone sending thousands of messages.</dd>
+    <dt>Two-factor / 2FA</dt><dd>Signing in needs two things: something you know (password) and something you have (your phone).</dd>
+    <dt>Brute force</dt><dd>Guessing a password by trying thousands of possibilities. Stopped by our lockout and CAPTCHA.</dd>
+    <dt>Lockout</dt><dd>Temporarily blocking sign-in after too many wrong passwords.</dd>
+    <dt>Honeypot</dt><dd>A hidden form box only robots fill in. A trap.</dd>
+    <dt>Rate limit</dt><dd>A cap on how many times one connection can do something in a set time.</dd>
+    <dt>HTTPS / SSL</dt><dd>The padlock in the address bar. Scrambles everything between visitor and website.</dd>
+    <dt>HSTS</dt><dd>Tells browsers to always use the secure HTTPS version of the site.</dd>
+    <dt>CSP</dt><dd>Content Security Policy. A list telling browsers which code is allowed to run on our pages.</dd>
+    <dt>XSS</dt><dd>Cross-site scripting. Sneaking harmful code into a page so it runs in someone else's browser.</dd>
+    <dt>SQL injection</dt><dd>Typing database commands into a form to steal or change data.</dd>
+    <dt>Clickjacking</dt><dd>Hiding a real page under a fake one so people click things they didn't mean to.</dd>
+    <dt>Superuser</dt><dd>An admin account that can do everything. Keep only one or two.</dd>
+    <dt>Pentest</dt><dd>Penetration test. Someone deliberately tries to break in, so weaknesses are found and fixed first.</dd>
+    <dt>OWASP Top 10</dt><dd>A well-known list of the ten most common website security risks. Every protection here maps to it.</dd>
+    <dt>Cloudflare / WAF</dt><dd>A free service that sits in front of the website and blocks attacks before they arrive. A WAF is its firewall.</dd>
+  </dl>
+
+  <div class="callout blue" style="margin-top:7mm">
+    <h3>The one-sentence summary</h3>
+    <p>The website checks every visitor is human without annoying them, puts several locks on the admin door, lets each person do only their own job, keeps visitors and their data safe, and tells you when something looks wrong.</p>
+  </div>
+</section>
+
+</body>
+</html>

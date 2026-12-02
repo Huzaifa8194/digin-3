@@ -33,15 +33,17 @@ const CAPTURES = {
   'aegis-shield': { path: '/aegis-shield/', wait: 4500, clip: { x: 280, y: 100, width: 900, height: 740 } },
   darkintel360: { path: '/darkintel360/', wait: 4500, clip: { x: 0, y: 0, width: 1440, height: 900 } },
   aeronexus: { path: '/aeronexus/', wait: 4500, clip: { x: 260, y: 100, width: 1180, height: 800 } },
+  colosseum: { path: '/colosseum/', wait: 7000, clip: { x: 300, y: 110, width: 1140, height: 790 },
+    hide: '.hd, .map, .hero__in, .ld { visibility: hidden !important; }' },
 };
 
 // One entry per card. `visual` names a capture, a file under public/, or a built-in drawing.
 const CARDS = [
   { name: 'home', route: '/', kicker: 'Cybersecurity & software · Islamabad', title: 'See risk from<br>every <em>angle.</em>',
-    text: 'Penetration testing, compliance, managed security and six in-house security products.', accent: RED, visual: 'cap:home', layout: 'panel' },
+    text: 'Penetration testing, compliance, managed security and our own in-house security products.', accent: RED, visual: 'cap:home', layout: 'panel' },
   { name: 'services', route: '/services/', kicker: '28 services in five steps', title: '<em>See the risk.</em><br><b>Stay ahead.</b>',
     text: 'Offensive security, GRC, SOC and managed security, infrastructure, data and application security.', accent: RED, visual: 'cap:services', layout: 'panel' },
-  { name: 'products', route: '/products/', kicker: 'Our products', title: 'Six tools.<br><b>Six websites.</b>',
+  { name: 'products', route: '/products/', kicker: 'Our products', title: 'Seven tools.<br><b>Seven websites.</b>',
     text: 'Security products built by our team to test, defend, investigate and manage.', accent: BLUE, visual: 'mosaic', layout: 'panel' },
   { name: 'about', route: '/about/', kicker: 'About us · Islamabad, Pakistan', title: 'Meet the people<br>behind <em>Digiinn360.</em>',
     text: 'Nine disciplines, one team. We build security software, protect systems and train teams.', accent: RED, visual: 'cap:about', layout: 'panel' },
@@ -61,6 +63,8 @@ const CARDS = [
     text: 'Seven modules, one console. Find what the dark web says about you before anyone acts on it.', accent: '#ff5c9a', visual: 'cap:darkintel360', layout: 'bleed' },
   { name: 'aeronexus', route: '/aeronexus/', kicker: 'AeroNexus · Android device management', title: 'It leaves your hand,<br><em>not your control.</em>',
     text: 'Kiosk mode, geofences, remote screen, Lost Mode and remote wipe for company Android fleets.', accent: '#3fe0a0', visual: 'cap:aeronexus', layout: 'panel' },
+  { name: 'colosseum', route: '/colosseum/', kicker: 'Colosseum · Cyber range', title: 'Where cyber champions<br><em>are forged.</em>',
+    text: 'CTFs, King of the Hill, premium labs and a training academy, with 200+ red and blue team challenges.', accent: '#b6f23a', visual: 'cap:colosseum', layout: 'bleed' },
 ];
 
 const dataUri = (buf, type) => `data:${type};base64,${buf.toString('base64')}`;
@@ -158,9 +162,16 @@ function cardHtml(card, visuals) {
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'] });
 
+// OG_ONLY=colosseum,products renders just those cards (and only the captures they use).
+const ONLY = process.env.OG_ONLY ? new Set(process.env.OG_ONLY.split(',')) : null;
+const cards = ONLY ? CARDS.filter((c) => ONLY.has(c.name)) : CARDS;
+const MOSAIC = ['shadowad', 'sysbastion', 'aegis-shield', 'darkintel360', 'aeronexus'];
+const needed = new Set(cards.flatMap((c) => (c.visual === 'mosaic' ? MOSAIC : c.visual.startsWith('cap:') ? [c.visual.slice(4)] : [])));
+
 // 1. Capture the hero visuals.
 const visuals = {};
 for (const [name, c] of Object.entries(CAPTURES)) {
+  if (ONLY && !needed.has(name)) continue;
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 });
   await page.goto(base + c.path, { waitUntil: 'networkidle' });
   await page.addStyleTag({ content: (c.hide || HIDE) + (c.css || '') });
@@ -174,7 +185,7 @@ for (const [name, c] of Object.entries(CAPTURES)) {
 mkdirSync(OUT, { recursive: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.goto(base + '/robots.txt');
-for (const card of CARDS) {
+for (const card of cards) {
   await page.setContent(cardHtml(card, visuals), { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   let quality = 86, buf;

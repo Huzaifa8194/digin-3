@@ -42,10 +42,11 @@ function packet(ctx: CanvasRenderingContext2D, route: Point[], t: number) {
   const [ax, ay] = route[i];
   const [bx, by] = route[i + 1];
   ctx.globalAlpha = 1;
+  ctx.save();
   ctx.shadowBlur = 12;
   ctx.shadowColor = String(ctx.fillStyle);
   circle(ctx, ax + (bx - ax) * (step - i), ay + (by - ay) * (step - i), 5, true);
-  ctx.shadowBlur = 0;
+  ctx.restore();
 }
 
 const scenes = [
@@ -135,19 +136,56 @@ const scenes = [
 ];
 
 const accents = ['#ff9bab', '#c5bcff', '#90f1d9', '#a9d7ff', '#ffcb95'];
+const verbs = ['scanning', 'reviewing', 'monitoring', 'routing', 'encrypting'];
+
+// Blueprint ground: accent glow + dot grid, so each figure reads as an instrument, not clip art.
+function ground(ctx: CanvasRenderingContext2D, w: number, h: number, accent: string, unit: number) {
+  const glow = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * .6);
+  glow.addColorStop(0, accent + '24');
+  glow.addColorStop(1, accent + '00');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(200, 220, 255, .2)';
+  const gap = 18 * unit;
+  for (let x = gap / 2; x < w; x += gap) {
+    for (let y = gap / 2; y < h; y += gap) ctx.fillRect(x, y, unit, unit);
+  }
+}
 
 export function drawServiceArtwork(ctx: CanvasRenderingContext2D, service: number, time: number) {
   const { width, height } = ctx.canvas;
-  const scale = Math.min(width / 410, height / 190);
+  const accent = accents[service];
+  const t = time ? (time % 5400) / 5400 : .7;
+  const unit = Math.max(1, width / 420); // ~1 per CSS px at typical figure width
+  const scale = Math.min(width / 380, height / 200);
   ctx.clearRect(0, 0, width, height);
+  ground(ctx, width, height, accent, unit);
+
   ctx.save();
-  ctx.translate(width / 2, height / 2);
+  ctx.translate(width / 2, height / 2 - 8 * unit);
   ctx.scale(scale, scale);
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = accents[service];
-  ctx.fillStyle = accents[service];
-  scenes[service](ctx, time ? (time % 5400) / 5400 : .7);
+  ctx.strokeStyle = accent;
+  ctx.fillStyle = accent;
+  ctx.shadowColor = accent + '88';
+  ctx.shadowBlur = 6 * unit;
+  scenes[service](ctx, t);
   ctx.restore();
+
+  // Live readout + loop progress along the bottom edge.
+  const pad = 14 * unit;
+  ctx.font = `${12 * unit}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = 'rgba(220, 230, 255, .62)';
+  ctx.fillText(verbs[service].toUpperCase(), pad, height - pad);
+  ctx.fillStyle = accent;
+  ctx.textAlign = 'right';
+  ctx.fillText(`${String(Math.round(t * 100)).padStart(2, '0')}%`, width - pad, height - pad);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(200, 220, 255, .12)';
+  ctx.fillRect(0, height - 2 * unit, width, 2 * unit);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, height - 2 * unit, width * t, 2 * unit);
 }

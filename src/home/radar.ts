@@ -13,7 +13,7 @@ const FRAG = /* glsl */ `
 precision highp float;
 uniform vec2 uRes, uCenter, uMouse;
 uniform float uRadius, uAngle, uGhost, uTime, uLens, uIntro, uCool, uDim, uDpr, uVel;
-uniform vec4 uT[10];
+uniform vec4 uT[12];
 uniform vec3 uP[3];
 #define TAU 6.28318530718
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -80,7 +80,7 @@ void main(){
   float halo = (1.0 - smoothstep(0.0, 1.3 * uDpr, abs(dist - rad - (5.0 + since * 14.0) * uDpr))) * risk * present * flare * (1.0 - cool);
   col += vec3(1.0, 0.28, 0.32) * halo * 0.9;
   col *= rev;
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 12; i++) {
     vec4 T = uT[i];
     if (T.z < 0.01) continue;
     vec2 dv = frag - T.xy; float dd = length(dv);
@@ -237,8 +237,10 @@ export function startRadar() {
     resize();
     addEventListener('resize', resize);
     document.fonts?.ready.then(measure); // the copy's width depends on the web font
-    const foot = document.querySelector('.site-footer');
-    if (foot) ScrollTrigger.create({ trigger: foot, start: 'top bottom', onToggle: (st) => { root.classList.toggle('hud-away', st.isActive); home.footer = st.isActive; } });
+    // The corner readout steps aside from the FAQ on: the FAQ and footer are opaque, full-width reading
+    // areas, and the readout sat on their questions and links.
+    const away = document.querySelector('.hm-faq') ?? document.querySelector('.site-footer');
+    if (away) ScrollTrigger.create({ trigger: away, start: 'top 85%', end: 'max', onToggle: (st) => { root.classList.toggle('hud-away', st.isActive); home.footer = st.isActive; } });
     ScrollTrigger.addEventListener('refresh', measure);
 
     const setHud = (deg: number, name: string) => {

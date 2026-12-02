@@ -164,6 +164,13 @@ const PRODUCTS: Product[] = [
     features: ['Kiosk mode', 'App and hardware policy', 'Geofences and location', 'Remote screen and commands', 'Lost Mode messaging', 'Remote wipe', 'Audit log of every action'],
     screenshots: ['/aeronexus/media/p-dash.webp', '/aeronexus/media/p-kiosk.webp', '/aeronexus/media/p-remote.webp', '/aeronexus/media/p-audit.webp'],
   },
+  {
+    slug: 'colosseum', name: 'Colosseum Cyber Range', type: 'SoftwareApplication', tagline: 'Cyber range for CTFs, exercises and training',
+    description: 'Cyber range for CTF competitions, cyber exercises, recruitment assessments and security training, with 200+ original red and blue team challenges, an isolated network and on-demand instance for every team, and online, on-premise, hybrid or cloud deployment.',
+    category: 'SecurityApplication',
+    features: ['The Arena: Jeopardy-style and Boot2Root CTF platform', 'Dominion: King of the Hill attack and defence', 'Gauntlet: premium multi-machine labs with Active Directory attacks', 'Ludus: built-in training academy and LMS', '200+ red and blue team challenges across 25 domains', 'Isolated network and on-demand instance per team, VPN with individual credentials', 'Containers, VMs and namespaces', 'Online, on-premise, hybrid or cloud deployment'],
+    screenshots: [],
+  },
 ];
 const productId = (slug: string) => abs(`/${slug}/#product`);
 
@@ -222,7 +229,7 @@ export const PAGES: Page[] = [
   {
     path: '/', file: 'index.html', src: ['src/main.ts', 'src/style.css'], pageType: 'WebPage', priority: 1, changefreq: 'weekly',
     ogTitle: 'Digiinn360: see risk from every angle',
-    ogDescription: 'Penetration testing, compliance, managed security and six in-house security products, from a cybersecurity team in Islamabad, Pakistan.',
+    ogDescription: 'Penetration testing, compliance, managed security and our own in-house security products, from a cybersecurity team in Islamabad, Pakistan.',
     image: og('home', 'Digiinn360: see risk from every angle. Cybersecurity services and products from Islamabad.'),
     crumbs: [],
     mainEntity: ORG_ID,
@@ -242,15 +249,15 @@ export const PAGES: Page[] = [
   {
     path: '/products/', file: 'products/index.html', src: ['src/catalog-page.ts', 'src/catalog-page.css'], pageType: 'CollectionPage', priority: 0.9, changefreq: 'monthly',
     ogTitle: 'Our products | Digiinn360',
-    ogDescription: 'Six security tools to test, defend, investigate and manage, each with its own website.',
-    image: og('products', 'The six Digiinn360 security products: six tools, six websites.'),
+    ogDescription: 'Seven security tools to test, defend, investigate, manage and train, each with its own website.',
+    image: og('products', 'The seven Digiinn360 security products: seven tools, seven websites.'),
     crumbs: [{ name: 'Products', path: '/products/' }],
     mainEntity: abs('/products/#list'),
     entities: () => [{
       '@type': 'ItemList', '@id': abs('/products/#list'), name: 'Digiinn360 security products', numberOfItems: PRODUCTS.length,
       itemListElement: PRODUCTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/${p.slug}/`), name: `${p.name}: ${p.tagline}` })),
     }],
-    llms: 'Products: the six Digiinn360 products, each linking to its own site.',
+    llms: 'Products: the seven Digiinn360 products, each linking to its own site.',
   },
   {
     path: '/about/', file: 'about/index.html', src: ['src/about', 'public/team'], pageType: 'AboutPage', priority: 0.7, changefreq: 'monthly',
@@ -332,6 +339,12 @@ export const PAGES: Page[] = [
       publisher: { '@id': ORG_ID }, inLanguage: 'en',
     }],
   }),
+  productPage(product('colosseum'), {
+    ogTitle: 'Colosseum Cyber Range: where cyber champions are forged',
+    ogDescription: 'CTF competitions, King of the Hill, premium labs and a training academy, with 200+ red and blue team challenges.',
+    image: og('colosseum', 'Colosseum Cyber Range: the Colosseum drawn in light as a cyber range.'),
+    llms: 'Colosseum Cyber Range: CTF platform, King of the Hill, premium labs and an LMS, with 200+ red and blue team challenges and an isolated network per team.',
+  }),
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -345,7 +358,7 @@ function organizationNode(page: Page): Node {
     url: abs('/'),
     logo: { '@type': 'ImageObject', '@id': abs('/#logo'), url: abs('/brand/digiinn360.png'), width: 764, height: 228, caption: BRAND },
     image: { '@id': abs('/#logo') },
-    description: 'Cybersecurity company in Islamabad, Pakistan: penetration testing, governance, risk and compliance, managed security operations, infrastructure and application security, six in-house security products, and software and security training.',
+    description: 'Cybersecurity company in Islamabad, Pakistan: penetration testing, governance, risk and compliance, managed security operations, infrastructure and application security, seven in-house security products, and software and security training.',
     email: EMAIL,
     telephone: PHONE,
     address: ADDRESS,
@@ -538,11 +551,11 @@ function llmsTxt(): string {
   // Community proposal (llmstxt.org). Google Search ignores it; kept as a cheap, accurate map
   // for other AI assistants and agents.
   const line = (p: Page) => `- [${p.path === '/' ? 'Home' : p.crumbs[p.crumbs.length - 1].name}](${abs(p.path)}): ${p.llms}`;
-  const core = PAGES.filter((p) => !p.path.match(/^\/(shadowad|sysbastion|aegis-shield|appsiege|darkintel360|aeronexus)\/$/));
+  const core = PAGES.filter((p) => !p.path.match(/^\/(shadowad|sysbastion|aegis-shield|appsiege|darkintel360|aeronexus|colosseum)\/$/));
   const prods = PAGES.filter((p) => !core.includes(p));
   return `# ${BRAND}
 
-> ${BRAND} is a cybersecurity company in Islamabad, Pakistan. It provides penetration testing, governance, risk and compliance, managed security operations (SOC/SIEM), network, infrastructure, data and application security, builds six security products, and trains developers and staff.
+> ${BRAND} is a cybersecurity company in Islamabad, Pakistan. It provides penetration testing, governance, risk and compliance, managed security operations (SOC/SIEM), network, infrastructure, data and application security, builds seven security products, and trains developers and staff.
 
 Contact: ${EMAIL}, ${PHONE.replace(/-/g, ' ')}, ${MOBILE.replace(/-/g, ' ')}. Office: ${ADDRESS.streetAddress}, Islamabad, Pakistan.
 

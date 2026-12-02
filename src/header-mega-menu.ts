@@ -26,13 +26,14 @@ const groups = [
         ['SysBastion', 'Explore Windows and Linux hardening controls.', '#sysbastion'],
         ['AppSiege', 'Agentic penetration testing for Android and iOS apps.', '#appsiege'],
       ] },
-      { title: 'Detection and intelligence', links: [
+      { title: 'Detection, intelligence and training', links: [
         ['AEGIS-SHIELD', 'Investigate and contain suspicious Windows activity.', '#aegis-shield'],
         ['DarkIntel360', 'Track exposed credentials, data leaks, and emerging threats.', '#darkintel360'],
         ['AeroNexus', 'Lock down, track and wipe company Android phones from one panel.', '#aeronexus'],
+        ['Colosseum', 'Run CTFs, cyber exercises and hands-on training on a cyber range.', '#colosseum'],
       ] },
     ],
-    feature: ['Choosing a security tool?', 'Compare the six offerings and watch their trailers.', '/products/', 'View products'],
+    feature: ['Choosing a security tool?', 'Compare the seven offerings and watch their trailers.', '/products/', 'View products'],
   },
 ];
 

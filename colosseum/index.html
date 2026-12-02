@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090b">
+<title>Colosseum: Cyber Range for CTFs and Training | Digiinn360</title>
+<meta name="description" content="Colosseum is a cyber range for CTF competitions, cyber exercises, recruitment assessments and security training, with 200+ red and blue team challenges.">
+<link rel="icon" type="image/svg+xml" href="/colosseum/shield.svg">
+<link rel="preload" href="/fonts/colosseum/Archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/colosseum/DMSans-var.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement;d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('rm');})();</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<!-- Loader: the building in plan, 80 arches counted in Roman numerals as the range loads -->
+<div class="ld" data-loader role="status" aria-live="polite">
+  <svg class="ld__plan" viewBox="-110 -92 220 184" aria-hidden="true">
+    <ellipse class="ld__wall" cx="0" cy="0" rx="94" ry="78" pathLength="1"/>
+    <ellipse class="ld__arena" cx="0" cy="0" rx="43.5" ry="27.5" pathLength="1"/>
+    <g class="ld__ticks" data-ld-ticks></g>
+  </svg>
+  <p class="ld__count" aria-hidden="true"><span data-ld-num>I</span><small>of LXXX arches</small></p>
+  <p class="ld__coord mono caps" aria-hidden="true">41.8902° N · 12.4922° E</p>
+  <span class="sr-only" data-ld-sr>Loading Colosseum</span>
+</div>
+
+<canvas class="gl" data-gl aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+
+<header class="hd" data-hd>
+  <a class="brand" href="#content" aria-label="Colosseum Cyber Range, back to the top">
+    <svg class="brand__shield" viewBox="0 0 32 38" aria-hidden="true"><path d="M16 1.5 2.5 6.6v11.2c0 9 5.6 15.6 13.5 18.7 7.9-3.1 13.5-9.7 13.5-18.7V6.6Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 1.5 2.5 6.6v11.2c0 9 5.6 15.6 13.5 18.7Z" fill="currentColor"/></svg>
+    <span class="brand__w"><b>Colosseum</b><small>Cyber range</small></span>
+  </a>
+  <nav class="nav" aria-label="Colosseum">
+    <ul>
+      <li><a href="#platform" data-nav="platform"><span>Platform</span><span aria-hidden="true">Platform</span></a></li>
+      <li><a href="#secure" data-nav="secure"><span>Security</span><span aria-hidden="true">Security</span></a></li>
+      <li><a href="#library" data-nav="library"><span>Library</span><span aria-hidden="true">Library</span></a></li>
+      <li><a href="#run" data-nav="run"><span>Run it</span><span aria-hidden="true">Run it</span></a></li>
+    </ul>
+  </nav>
+  <a class="btn btn--sm" href="/contact/?product=Colosseum"><span class="btn__fill" aria-hidden="true"></span><span class="btn__t"><span>Book a demo</span><span aria-hidden="true">Book a demo</span></span></a>
+</header>
+
+<!-- Where you are: the plan of the building with the camera on it -->
+<div class="map" data-map aria-hidden="true">
+  <svg viewBox="-60 -50 120 100">
+    <ellipse cx="0" cy="0" rx="52" ry="43" class="map__wall"/>
+    <g class="map__ticks" data-map-ticks></g>
+    <ellipse cx="0" cy="0" rx="24" ry="15" class="map__arena"/>
+    <g class="map__gates"><circle cx="52" cy="0" r="2.4" data-mg="0"/><circle cx="0" cy="43" r="2.4" data-mg="1"/><circle cx="-52" cy="0" r="2.4" data-mg="2"/><circle cx="0" cy="-43" r="2.4" data-mg="3"/></g>
+    <circle class="map__cam" r="3.2" data-map-cam/>
+  </svg>
+  <p class="mono" data-map-label>Outer wall</p>
+</div>
+
+<main id="content">
+
+<!-- 1. Hero -->
+<section class="s hero" id="top" data-sec="hero" data-cams="hero" data-label="Outer wall" aria-labelledby="h1">
+  <div class="hero__in">
+    <h1 id="h1" class="hero__h" data-intro-h>
+      <span class="ln"><span class="sh">Where cyber</span></span>
+      <span class="ln"><span class="sh">champions</span></span>
+      <span class="ln"><span class="sh">are forged</span></span>
+    </h1>
+    <div class="hero__side" data-intro>
+      <p class="hero__lede">Realistic red and blue team environments and challenges</p>
+      <ul class="hero__list">
+        <li>CTF competitions</li>
+        <li>Cyber exercises</li>
+        <li>Recruitment assessments</li>
+        <li>Security training</li>
+      </ul>
+      <p class="hero__by">Colosseum Cyber Range, a <span>DigiInn360</span> product</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Intro statement -->
+<section class="s intro" id="platform" data-sec="platform" data-cams="wall" data-label="Approach" aria-labelledby="h-intro">
+  <div class="intro__in">
+    <h2 id="h-intro" class="h2 intro__h" data-lines>Four modules.<br>One range</h2>
+    <p class="intro__p" data-words>Platform for CTF competitions, cyber exercises, recruitment assessments and security training, with 200+ red and blue team challenges ready to run.</p>
+  </div>
+</section>
+
+<!-- 3. The four gates = the four modules -->
+<section class="s gates" id="modules" data-sec="modules" data-cams="g0,g0,g1,g1,g2,g2,g3,g3" data-label="The four gates" aria-labelledby="h-gates" style="--n:4">
+  <div class="gates__stick">
+    <h2 id="h-gates" class="sr-only">The four modules</h2>
+    <div class="gates__rail" aria-hidden="true">
+      <span class="gates__num mono caps" data-gate-num>Gate I</span>
+      <span class="gates__bar"><i data-gate-bar></i><b data-gate-tick style="--at:0"></b><b data-gate-tick style="--at:.2857"></b><b data-gate-tick style="--at:.5714"></b><b data-gate-tick style="--at:.8571"></b></span>
+      <span class="mono caps">IV</span>
+    </div>
+    <div class="gates__stack">
+      <article class="gate" data-gate="0">
+        <p class="gate__no mono caps" aria-hidden="true">Gate I</p>
+        <div class="gate__lift"><h3 class="gate__name sh">The Arena</h3></div>
+        <p class="gate__kind">CTF platform</p>
+        <p class="gate__p">Run Jeopardy-style and Boot2Root CTFs, from a classroom event to a national competition.</p>
+      </article>
+      <article class="gate" data-gate="1">
+        <p class="gate__no mono caps" aria-hidden="true">Gate II</p>
+        <div class="gate__lift"><h3 class="gate__name sh">Dominion</h3></div>
+        <p class="gate__kind">King of the hill</p>
+        <p class="gate__p">Several teams attack and defend the same infrastructure at once. Hold the fort to hold the lead.</p>
+      </article>
+      <article class="gate" data-gate="2">
+        <p class="gate__no mono caps" aria-hidden="true">Gate III</p>
+        <div class="gate__lift"><h3 class="gate__name sh">Gauntlet</h3></div>
+        <p class="gate__kind">Premium labs</p>
+        <p class="gate__p">Multi-machine networks that simulate critical information infrastructure and specialised organisations. Active Directory attacks and post-exploitation in realistic conditions.</p>
+      </article>
+      <article class="gate" data-gate="3">
+        <p class="gate__no mono caps" aria-hidden="true">Gate IV</p>
+        <div class="gate__lift"><h3 class="gate__name sh">Ludus</h3></div>
+        <p class="gate__kind">Training academy &amp; LMS</p>
+        <p class="gate__p">A built-in LMS for workshops and training sessions. Named after the school where gladiators trained between games.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Under the floor: isolation -->
+<section class="s secure" id="secure" data-sec="secure" data-cams="pit,under" data-label="Hypogeum" aria-labelledby="h-secure">
+  <div class="secure__stick">
+    <div class="secure__head">
+      <h2 id="h-secure" class="h2" data-lines>Built for secure, fair competition</h2>
+      <p class="secure__lede">Under the old arena floor ran the hypogeum: cells and lifts that raised each fighter into the light on cue. Colosseum gives every team the same thing.</p>
+    </div>
+    <ol class="facts" data-facts>
+      <li class="fact" data-fact="0">
+        <svg class="fact__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><path d="M11 7h4v6"/></svg>
+        <h3>Isolated by design</h3>
+        <p>A dedicated, isolated network and on-demand instance for every team.</p>
+      </li>
+      <li class="fact" data-fact="1">
+        <svg class="fact__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+        <h3>Secure access</h3>
+        <p>VPN with individual credentials. Strong isolation between teams, the internet and corporate networks.</p>
+      </li>
+      <li class="fact" data-fact="2">
+        <svg class="fact__i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><path d="M7 7h2M7 17h2"/></svg>
+        <h3>Any machine type</h3>
+        <p>Containers, VMs, namespaces and more.</p>
+      </li>
+      <li class="fact" data-fact="3">
+        <svg class="fact__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.4-1.4A4.6 4.6 0 0 0 7 18Z"/></svg>
+        <h3>Scales with you</h3>
+        <p>High availability. Deploy online, on-premise, hybrid or in the cloud.</p>
+      </li>
+    </ol>
+    <form class="cellform" data-cellform aria-labelledby="cf-h" novalidate>
+      <p id="cf-h" class="cellform__h">Name a team and raise its cell</p>
+      <p class="cellform__p">Each team gets a dedicated network and instance, cut off from every other team.</p>
+      <div class="cellform__row">
+        <label class="sr-only" for="cf-name">Team name</label>
+        <input id="cf-name" class="cellform__in" data-cf-input name="team" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="Team name" aria-describedby="cf-err">
+        <button class="btn btn--sm cellform__go" type="submit"><span class="btn__fill" aria-hidden="true"></span><span class="btn__t"><span>Raise its cell</span><span aria-hidden="true">Raise its cell</span></span></button>
+      </div>
+      <p class="cellform__err" id="cf-err" data-cf-err hidden>Type a team name first</p>
+      <ol class="cells" data-cells aria-label="Teams and their networks"></ol>
+      <p class="sr-only" data-cf-status role="status" aria-live="polite"></p>
+    </form>
+    <div class="ctags" data-ctags aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- 5. The stands = the library. Red holds the west stands, blue the east. -->
+<section class="s library" id="library" data-sec="library" data-cams="lift,plan,plan" data-label="The stands" aria-labelledby="h-lib">
+  <div class="library__head">
+    <h2 id="h-lib" class="h2" data-lines>Built to real-world requirements</h2>
+    <p class="library__big"><span class="library__num" data-count="200">200</span><span class="library__plus">+</span></p>
+    <p class="library__lede">Red and blue team challenges in an original library built on real CVEs, attack chains and modern attacker techniques. Each domain holds a wedge of the stands.</p>
+  </div>
+  <div class="stands" data-stands>
+    <div class="stands__stage">
+      <div class="domains" data-domains>
+        <div class="domains__col domains__col--red">
+          <h3 class="domains__h"><i aria-hidden="true"></i>Red team <span class="mono">14 domains</span></h3>
+          <ul>
+            <li><button type="button" data-w="0">Web exploitation</button></li>
+            <li><button type="button" data-w="1">Cryptography</button></li>
+            <li><button type="button" data-w="2">Reverse engineering</button></li>
+            <li><button type="button" data-w="3" data-short="Binary exploitation"><span class="dl">Binary exploitation (pwn)</span><span class="ds" aria-hidden="true">Binary exploitation</span></button></li>
+            <li><button type="button" data-w="4">Blockchain</button></li>
+            <li><button type="button" data-w="5">Active Directory</button></li>
+            <li><button type="button" data-w="6" data-short="Mobile exploitation"><span class="dl">Android and mobile exploitation</span><span class="ds" aria-hidden="true">Mobile exploitation</span></button></li>
+            <li><button type="button" data-w="7">Steganography</button></li>
+            <li><button type="button" data-w="8">Cloud security</button></li>
+            <li><button type="button" data-w="9">AI/ML security</button></li>
+            <li><button type="button" data-w="10">AV and EDR evasion</button></li>
+            <li><button type="button" data-w="11" data-short="Network exploitation"><span class="dl">Network exploitation and pentesting</span><span class="ds" aria-hidden="true">Network exploitation</span></button></li>
+            <li><button type="button" data-w="12" data-short="SCADA and ICS/OT"><span class="dl">SCADA and ICS/OT security</span><span class="ds" aria-hidden="true">SCADA and ICS/OT</span></button></li>
+            <li><button type="button" data-w="13">Miscellaneous</button></li>
+          </ul>
+        </div>
+        <div class="domains__col domains__col--blue">
+          <h3 class="domains__h"><i aria-hidden="true"></i>Blue team <span class="mono">11 domains</span></h3>
+          <ul>
+            <li><button type="button" data-w="14" data-short="Digital forensics"><span class="dl">Digital forensics (disk, memory, mobile and network)</span><span class="ds" aria-hidden="true">Digital forensics</span></button></li>
+            <li><button type="button" data-w="15">Malware analysis</button></li>
+            <li><button type="button" data-w="16">DFIR</button></li>
+            <li><button type="button" data-w="17">Detection engineering</button></li>
+            <li><button type="button" data-w="18">Log analysis</button></li>
+            <li><button type="button" data-w="19">Threat intelligence</button></li>
+            <li><button type="button" data-w="20" data-short="AppSec monitoring"><span class="dl">Application security monitoring</span><span class="ds" aria-hidden="true">AppSec monitoring</span></button></li>
+            <li><button type="button" data-w="21">IAM</button></li>
+            <li><button type="button" data-w="22" data-short="Cloud forensics"><span class="dl">Cloud security forensics</span><span class="ds" aria-hidden="true">Cloud forensics</span></button></li>
+            <li><button type="button" data-w="23">OSINT</button></li>
+            <li><button type="button" data-w="24">ICS/OT security</button></li>
+          </ul>
+        </div>
+      </div>
+      <p class="arena-label" data-arena aria-hidden="true"><span class="arena-label__side mono" data-arena-side></span><span class="arena-label__clip"><span class="arena-label__t" data-arena-t></span></span></p>
+      <svg class="leader" data-leader aria-hidden="true"><path pathLength="1"/><circle r="4"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Who it is for: the tiers, on a travertine wall that rises like a lift, arcade first -->
+<section class="s who" id="who" data-sec="who" data-cams="far" data-theme="stone" data-label="The tiers" aria-labelledby="h-who">
+  <div class="arcade arcade--top" aria-hidden="true"></div>
+  <div class="who__in">
+    <h2 id="h-who" class="h2 who__h" data-rise>Built for commercial and public&#8209;sector needs</h2>
+    <ul class="tiers" data-stagger>
+      <li class="tier">
+        <h3 class="tier__h">Universities and training bodies</h3>
+        <p>Run hackathons and CTFs for students, and give them structured, hands-on courses between events.</p>
+      </li>
+      <li class="tier">
+        <h3 class="tier__h">Enterprises and security teams</h3>
+        <p>Evaluate candidates, sharpen incident response and rehearse realistic threat scenarios without touching production.</p>
+      </li>
+      <li class="tier">
+        <h3 class="tier__h">Government and public sector</h3>
+        <p>Deploy on-premise or hybrid for full control, with a platform developed in-country for sensitive exercises.</p>
+      </li>
+    </ul>
+    <p class="stamp" data-rise aria-label="More than 50% discount for universities and students"><span class="stamp__big" aria-hidden="true">50%+</span><span class="stamp__t" aria-hidden="true">off for universities and students</span></p>
+  </div>
+  <p class="inscr" aria-hidden="true"><span>IMP · T · CAES · VESPASIANVS · AVG · AMPHITHEATRVM · NOVVM · EX · MANVBIS · FIERI · IVSSIT</span></p>
+  <div class="arcade arcade--bottom" aria-hidden="true"></div>
+</section>
+
+<!-- 7. Ways to run it: tesserae, the numbered tokens that got you through a gate -->
+<section class="s run" id="run" data-sec="run" data-cams="orbit" data-label="Tesserae" aria-labelledby="h-run">
+  <div class="run__in">
+    <div class="run__head">
+      <h2 id="h-run" class="h2" data-lines>Four ways to run it</h2>
+      <p class="run__lede">Romans entered the games with a tessera, a numbered token that named their gate. Pick yours.<span class="run__hint"> Point at a token and its gate lights up in the building behind.</span></p>
+    </div>
+    <ul class="tess" data-stagger>
+      <li class="tes" data-tilt style="--i:0"><a class="tes__a" href="/contact/?product=Colosseum">
+        <div class="tes__coin" aria-hidden="true">
+          <span class="tes__edge"></span>
+          <span class="tes__top">
+            <svg class="tes__face" viewBox="0 0 200 138"><defs><path id="tes-up-0" d="M26 69a74 52 0 0 1 148 0"/><path id="tes-dn-0" d="M30 74a70 47 0 0 0 140 0"/></defs>
+              <ellipse class="tes__rim" cx="100" cy="69" rx="88" ry="59"/><ellipse class="tes__rim2" cx="100" cy="69" rx="80" ry="53"/>
+              <text class="tes__arc"><textPath href="#tes-up-0" startOffset="50%" text-anchor="middle">COLOSSEVM · PORTA I</textPath></text>
+              <text class="tes__arc"><textPath href="#tes-dn-0" startOffset="50%" text-anchor="middle">CYBER RANGE</textPath></text>
+              <circle class="tes__hole" cx="100" cy="17" r="4"/>
+            </svg>
+            <span class="tes__num">I</span>
+          </span>
+        </div>
+        <p class="tes__gate caps">Gate I</p>
+        <p class="tes__who">You operate</p>
+        <h3 class="tes__h">Live Platform</h3>
+        <p class="tes__p">Run your own events and training</p>
+        <span class="tes__go">Ask about it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </a></li>
+      <li class="tes" data-tilt style="--i:1"><a class="tes__a" href="/contact/?product=Colosseum">
+        <div class="tes__coin" aria-hidden="true">
+          <span class="tes__edge"></span>
+          <span class="tes__top">
+            <svg class="tes__face" viewBox="0 0 200 138"><defs><path id="tes-up-1" d="M26 69a74 52 0 0 1 148 0"/><path id="tes-dn-1" d="M30 74a70 47 0 0 0 140 0"/></defs>
+              <ellipse class="tes__rim" cx="100" cy="69" rx="88" ry="59"/><ellipse class="tes__rim2" cx="100" cy="69" rx="80" ry="53"/>
+              <text class="tes__arc"><textPath href="#tes-up-1" startOffset="50%" text-anchor="middle">COLOSSEVM · PORTA II</textPath></text>
+              <text class="tes__arc"><textPath href="#tes-dn-1" startOffset="50%" text-anchor="middle">CYBER RANGE</textPath></text>
+              <circle class="tes__hole" cx="100" cy="17" r="4"/>
+            </svg>
+            <span class="tes__num">II</span>
+          </span>
+        </div>
+        <p class="tes__gate caps">Gate II</p>
+        <p class="tes__who">We operate</p>
+        <h3 class="tes__h">Hackathon as a Service</h3>
+        <p class="tes__p">We run the event for you</p>
+        <span class="tes__go">Ask about it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </a></li>
+      <li class="tes" data-tilt style="--i:2"><a class="tes__a" href="/contact/?product=Colosseum">
+        <div class="tes__coin" aria-hidden="true">
+          <span class="tes__edge"></span>
+          <span class="tes__top">
+            <svg class="tes__face" viewBox="0 0 200 138"><defs><path id="tes-up-2" d="M26 69a74 52 0 0 1 148 0"/><path id="tes-dn-2" d="M30 74a70 47 0 0 0 140 0"/></defs>
+              <ellipse class="tes__rim" cx="100" cy="69" rx="88" ry="59"/><ellipse class="tes__rim2" cx="100" cy="69" rx="80" ry="53"/>
+              <text class="tes__arc"><textPath href="#tes-up-2" startOffset="50%" text-anchor="middle">COLOSSEVM · PORTA III</textPath></text>
+              <text class="tes__arc"><textPath href="#tes-dn-2" startOffset="50%" text-anchor="middle">CYBER RANGE</textPath></text>
+              <circle class="tes__hole" cx="100" cy="17" r="4"/>
+            </svg>
+            <span class="tes__num">III</span>
+          </span>
+        </div>
+        <p class="tes__gate caps">Gate III</p>
+        <p class="tes__who">Hosted by us</p>
+        <h3 class="tes__h">Academy + LMS as a service</h3>
+        <p class="tes__p">Structured courses on our platform</p>
+        <span class="tes__go">Ask about it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </a></li>
+      <li class="tes" data-tilt style="--i:3"><a class="tes__a" href="/contact/?product=Colosseum">
+        <div class="tes__coin" aria-hidden="true">
+          <span class="tes__edge"></span>
+          <span class="tes__top">
+            <svg class="tes__face" viewBox="0 0 200 138"><defs><path id="tes-up-3" d="M26 69a74 52 0 0 1 148 0"/><path id="tes-dn-3" d="M30 74a70 47 0 0 0 140 0"/></defs>
+              <ellipse class="tes__rim" cx="100" cy="69" rx="88" ry="59"/><ellipse class="tes__rim2" cx="100" cy="69" rx="80" ry="53"/>
+              <text class="tes__arc"><textPath href="#tes-up-3" startOffset="50%" text-anchor="middle">COLOSSEVM · PORTA IV</textPath></text>
+              <text class="tes__arc"><textPath href="#tes-dn-3" startOffset="50%" text-anchor="middle">CYBER RANGE</textPath></text>
+              <circle class="tes__hole" cx="100" cy="17" r="4"/>
+            </svg>
+            <span class="tes__num">IV</span>
+          </span>
+        </div>
+        <p class="tes__gate caps">Gate IV</p>
+        <p class="tes__who">Your brand</p>
+        <h3 class="tes__h">Platform as a Service</h3>
+        <p class="tes__p">Your own branded deployment</p>
+        <span class="tes__go">Ask about it<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+      </a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. Enter: an arch opens and the camera walks through a gate -->
+<section class="s enter" id="enter" data-sec="enter" data-cams="out,thru,in" data-label="Gate I" aria-labelledby="h-enter">
+  <div class="enter__stick">
+    <div class="enter__copy">
+      <h2 id="h-enter" class="enter__h"><span class="ln"><span class="sh">Ready to enter</span></span> <span class="ln"><span class="sh">the Colosseum?</span></span></h2>
+      <i class="enter__floor" aria-hidden="true"></i>
+      <p class="enter__p">Questions or a demo? Tell us about your event or training programme and we will walk you through the platform.</p>
+      <div class="enter__acts">
+        <a class="btn" href="/contact/?product=Colosseum"><span class="btn__fill" aria-hidden="true"></span><span class="btn__t"><span>Book a demo</span><span aria-hidden="true">Book a demo</span></span><svg class="btn__a" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="link enter__mail" href="mailto:cyberrange@digiinn360.com">cyberrange@digiinn360.com</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="ft">
+  <p class="ft__brand"><svg viewBox="0 0 32 38" aria-hidden="true"><path d="M16 1.5 2.5 6.6v11.2c0 9 5.6 15.6 13.5 18.7 7.9-3.1 13.5-9.7 13.5-18.7V6.6Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 1.5 2.5 6.6v11.2c0 9 5.6 15.6 13.5 18.7Z" fill="currentColor"/></svg>Colosseum Cyber Range</p>
+  <p>A <a class="link" href="/">DigiInn360</a> product · <a class="link" href="/products/">All products</a> · <a class="link" href="/contact/?product=Colosseum">Contact</a></p>
+  <p>© 2026 DigiInn360</p>
+</footer>
+
+<script type="module" src="/src/colosseum/main.ts"></script>
+</body>
+</html>

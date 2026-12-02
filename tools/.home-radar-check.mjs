@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()); });
+p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+await p.goto('http://localhost:5215/', { waitUntil: 'load', timeout: 90000 });
+await p.waitForTimeout(9000);
+const tags = await p.evaluate(() => [...document.querySelectorAll('.hm-tag__text')].map((e) => e.textContent).filter(Boolean));
+await p.screenshot({ path: '.shots/gates-home/home-hero.png' });
+console.log(JSON.stringify({ tagCount: await p.evaluate(() => document.querySelectorAll(".hm-tag").length), tags, errs }, null, 1));
+await b.close();

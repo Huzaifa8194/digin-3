@@ -8,7 +8,7 @@ FAQ, the shared header and footer. SysBastion copy corrected to match its produc
 ## Brief
 
 - **Subject:** DigiInn360, a cybersecurity and software company in Islamabad: five services,
-  five products, training.
+  its own security products (seven so far), training.
 - **Audience:** business and IT leads deciding who to trust with their security.
 - **Job:** make the first three seconds unforgettable, then route people to services, products
   and the inquiry form.
@@ -45,7 +45,7 @@ Screenshot:  hero: "See risk from every angle." beside the radar mid-sweep, a re
   Counter 000° → 360°, ring draws with it; exit: ring opens to the radar's radius, boot sweep,
   counter flies to the bearing readout.
 - **Hover:** buttons flood from the pointer side; service links rotate their arrow like a dial
-  (45° → 0°); product cards fast-forward their loop.
+  (45° → 0°); product cards are windows onto the product websites (recorded loops); pointing plays them faster, clicking opens the window into the site.
 - **Idle:** a ghost beam keeps sweeping and the pointer lens drifts; off under reduced motion.
 - **Reduced motion / no WebGL:** no loader theatre, a static CSS radar, all content visible.
 

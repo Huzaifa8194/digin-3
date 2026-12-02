@@ -342,3 +342,48 @@ html:not(.js) .hm-self { display: none; }
 }
 /* Chapters are one column that never grows past the screen to fit a child's min-content */
 .hm-ch, .hm-talk { grid-template-columns: minmax(0, 1fr); }
+
+/* Training: the cyber range card spans the training panel under its notes */
+.hm-train__range { grid-column: 1 / -1; }
+
+/* ---------- Product cards: windows onto the real product websites ---------- */
+/* Each screen plays a loop recorded from the product page itself. */
+.hm-card__screen.hm-win { aspect-ratio: auto; display: flex; flex-direction: column; }
+.hm-win__view { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #0b1422; }
+.hm-win__view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 0.8s var(--e-out); }
+@media (hover: hover) {
+  .hm-card:hover .hm-win__view video { scale: 1.035; }
+}
+/* the window opening out to the full screen on the way to the site */
+.hm-enter { position: fixed; z-index: 1000; overflow: hidden; pointer-events: none; background: #0b1422 center / cover no-repeat; box-shadow: 0 0 0 1px var(--ln2); }
+.hm-enter canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Readability pass ---------- */
+/* Supporting copy was 13-14px in the muted grey: legible by contrast ratio, tiring to read. It now
+   steps up to 15px in the soft ink, keeps a comfortable measure, and groups a little looser. */
+.hm-notes { gap: 1.15rem; }
+.hm-notes strong { font-size: 1rem; letter-spacing: -0.01em; }
+.hm-notes span { color: var(--soft); font-size: 0.9375rem; line-height: 1.55; max-width: 46ch; }
+.hm-card { gap: 0.5rem; }
+.hm-card__name { font-size: 1.125rem; }
+.hm-card__sum { color: var(--soft); font-size: 0.9375rem; line-height: 1.55; max-width: 52ch; }
+.hm-sub { color: var(--soft); }
+.hm-self__head p { color: var(--soft); font-size: 0.9375rem; }
+.hm-self dt { font-size: 0.875rem; }
+.hm-self dd { font-size: 0.875rem; }
+.hm-ch__lede { max-width: 36rem; }
+.hm-faq details p { max-width: 62ch; font-size: 1rem; }
+.hm-faq__head p:last-child { max-width: 44ch; }
+
+/* ---------- Hero: unslop pass (after unslop by @heydamir, CC BY 4.0) ---------- */
+/* Light slop, polish mode: brand, headline and radar stay. The chrome goes quiet so the radar is the one
+   bright thing and red is spent on "angle." and the primary action only. */
+/* the label above the headline: sentence case, muted, no tracking, not a second red */
+.hm-hero .dk-kicker { font-family: inherit; font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mut); }
+/* the first screen composes as a whole: the title also scales with height so links and hint stay above the fold */
+.hm-hero__title { font-size: min(clamp(3.2rem, 0.4rem + 8.4vw, 10.5rem), 14svh); }
+.hm-bearings { margin-top: 0; }
+.hm-hero__hint { font-family: inherit; font-size: 0.875rem; letter-spacing: 0; text-transform: none; color: var(--mut); margin-top: -0.5rem; }
+@media (max-height: 820px) { .hm-hero__hint { display: none; } }
+/* the instrument's own controls: quiet sentence case chips */
+.hm-sound { font-family: inherit; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
